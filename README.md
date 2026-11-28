@@ -1,6 +1,6 @@
 # Synergies4 Partner Advisory Council
 
-Clickable prototype (Build 24). AI digital twins of the five Synergies4 partners debate a visitor's question in a 3D boardroom and return one recommendation through Coach Luma.
+Clickable prototype (Build 25). AI digital twins of the five Synergies4 partners debate a visitor's question in a 3D boardroom and return one recommendation through Coach Luma.
 
 ## What is here
 
