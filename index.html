@@ -655,7 +655,7 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
     </div>
     <div class="hint" id="hint">Type or say it, then press Enter. Shift plus Enter starts a new line.</div>
   </form>
-    <div class="topr"><span class="proto">Clickable prototype</span><button type="button" class="pfdoor mb" id="mbDoor" hidden>Members</button><button type="button" class="pfdoor" id="pfDoor" hidden>Partners Only</button><button type="button" class="build" id="buildBtn" aria-haspopup="dialog" title="Version and build history">Build</button></div>
+    <div class="topr"><button type="button" class="pfdoor mb" id="mbDoor" hidden>Members</button><button type="button" class="pfdoor" id="pfDoor" hidden>Partners Only</button><button type="button" class="build" id="buildBtn" aria-haspopup="dialog" title="Version and build history">Build</button></div>
   </div>
 
 
@@ -2619,7 +2619,8 @@ $('#invForm').addEventListener('submit', async e=>{ e.preventDefault(); const ms
 $('#inviteTile').addEventListener('click',()=>{ renderBench(); $('#gMsg').textContent=''; invite.showModal(); });
 /* ---------- Build history ---------- */
 const BUILDS = [
-  {n:28, d:'28 Nov 2026', t:'Council report', c:['New Council report: a reporter-style account of the discussion, the debates and the recommendation, written for members and customers to read','Download it as a Synergies4 PDF or copy the text','Every report is saved in the history, and with the member question it belongs to']},
+  {n:29, d:'28 Nov 2026', t:'Header tidy', c:['Removed the Clickable prototype label from the top right']},
+{n:28, d:'28 Nov 2026', t:'Council report', c:['New Council report: a reporter-style account of the discussion, the debates and the recommendation, written for members and customers to read','Download it as a Synergies4 PDF or copy the text','Every report is saved in the history, and with the member question it belongs to']},
 {n:27, d:'28 Nov 2026', t:'Members: sign up, ask, and see the history', c:['New Members button. Sign up with your name, organization and role','My questions shows each question you asked with the debate and the recommendation','All member questions shows what every member asked, by role, never by name','Partners see member questions waiting for review and approve or adjust their own twin\'s view. Members see the partner-checked mark']},
 {n:26, d:'28 Nov 2026', t:'Feedback PDF, Luma walk-through and a full history store', c:['Each feedback gift downloads as a single-page, dated Synergies4 PDF, for the giver and the receiver','Every council session a partner runs is now saved: question, answers, each twin\'s view, the debate and the recommendation','Every partner-room event is saved with its date','Coach Luma walks each partner through a gift: agree or not, how it lands, and optional actions. The answers are saved with the gift','The who-gave-to-whom grid shows a big check mark and days since the last feedback, turning green, yellow, then red','New Records view in the Partners Only room shows what is stored and downloads it all']},
 {n:25, d:'28 Nov 2026', t:'Request email is pre-addressed', c:['The feedback-request email now opens already addressed to the other four partners']},
