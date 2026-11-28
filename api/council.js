@@ -8,6 +8,7 @@ const MODEL = process.env.COUNCIL_MODEL || "claude-opus-5-5";
 const EFFORT = process.env.COUNCIL_EFFORT || "medium";
 const DAILY_LIMIT = Number(process.env.DAILY_LIMIT || 60); // Claude calls per member per day
 const MAX_PROMPT_CHARS = 80000;
+const WEB_SEARCHES = Number(process.env.WEB_SEARCHES || 5); // searches allowed per trend refresh
 
 const anthropic = new Anthropic(); // reads ANTHROPIC_API_KEY
 const admin = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
@@ -34,16 +35,26 @@ export default async function handler(req, res) {
   if (used > DAILY_LIMIT) return res.status(429).json({ code: "rate_limited", message: "Daily limit reached." });
 
   try {
-    const stream = anthropic.beta.messages.stream({
-      model: MODEL,
-      max_tokens: 16000,
-      output_config: { effort: EFFORT },
-      // If Claude's safety checks decline a request, let the API retry on its default fallback model.
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      messages: [{ role: "user", content: prompt }],
-    });
-    const message = await stream.finalMessage();
+    // Trend research asks for live web search. Claude runs the searches on Anthropic's side.
+    const tools = req.body?.web === true ? [{ type: "web_search_20260209", name: "web_search", max_uses: WEB_SEARCHES }] : undefined;
+    const messages = [{ role: "user", content: prompt }];
+    let message;
+    for (let round = 0; round < 4; round++) {
+      const stream = anthropic.beta.messages.stream({
+        model: MODEL,
+        max_tokens: 16000,
+        output_config: { effort: EFFORT },
+        // If Claude's safety checks decline a request, let the API retry on its default fallback model.
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        ...(tools ? { tools } : {}),
+        messages,
+      });
+      message = await stream.finalMessage();
+      // A long search can pause; sending the partial answer back lets it continue.
+      if (message.stop_reason !== "pause_turn") break;
+      messages.push({ role: "assistant", content: message.content });
+    }
     if (message.stop_reason === "refusal") return res.status(200).json({ code: "refused", text: "" });
     const text = message.content.filter((b) => b.type === "text").map((b) => b.text).join("");
     return res.status(200).json({ text, truncated: message.stop_reason === "max_tokens" });

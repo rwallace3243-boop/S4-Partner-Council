@@ -29,6 +29,7 @@ Nothing here is live until the three accounts below exist and the steps are done
    | `DAILY_LIMIT` | optional. Claude calls per member per day, default 60 (one council session uses several) |
    | `COUNCIL_MODEL` | optional. Default `claude-opus-5-5` |
    | `COUNCIL_EFFORT` | optional. Default `medium` |
+   | `WEB_SEARCHES` | optional. Web searches allowed per trend refresh, default 5 |
 
    Then redeploy.
 5. **Make yourself the owner**: sign in once on the website with your own email, then run this in the Supabase SQL editor with your address:
@@ -40,6 +41,10 @@ Nothing here is live until the three accounts below exist and the steps are done
 - **Member (any other email)**: asks questions, sees their own history and all member questions. Cannot read the Partners Only room or the event log; the database refuses, not just the page.
 - **Partner (any @synergies4.com email)**: everything a member can do, plus the Partners Only room, twin knowledge, guests and reviewing twin answers on member questions.
 - **Owner**: a partner who also confirms partner seats.
+
+## Trending questions use real web search
+
+On this website the trend scan searches the live internet (articles, forums, social posts) and shows each trend's source and link. It runs for every signed-in member when the page opens and when the role changes, so each visit costs a few searches plus one Claude call. Web search must be switched on for your organization in the Anthropic Console (Settings, Privacy), or the scan falls back to an answer without sources.
 
 ## Not done yet
 

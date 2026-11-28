@@ -71,19 +71,19 @@
 
   /* ----- council answers ----- */
   function makeSample(sb) {
-    const call = async (input) => {
+    const call = async (input, opts) => {
       const prompt = typeof input === 'string' ? input : (input || []).map(m => m.content).join('\n\n');
       const { data } = await sb.auth.getSession(); const token = data && data.session && data.session.access_token;
       if (!token) throw Object.assign(new Error('sign in first'), { code: 'not_granted' });
-      const res = await fetch('/api/council', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ prompt }) });
+      const res = await fetch('/api/council', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ prompt, web: !!(opts && opts.web) }) });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw Object.assign(new Error(body.message || 'council unavailable'), { code: body.code === 'rate_limited' ? 'rate_limited' : body.code === 'not_signed_in' ? 'not_granted' : 'unavailable' });
       if (body.code === 'refused') throw Object.assign(new Error('declined'), { code: 'unavailable' });
       return { text: body.text || '', truncated: !!body.truncated };
     };
-    const sample = (input) => call(input);
-    sample.json = async (input) => {
-      const { text } = await call(input);
+    const sample = (input, opts) => call(input, opts);
+    sample.json = async (input, opts) => {
+      const { text } = await call(input, opts);
       const t = text.replace(/^\s*```(?:json)?/i, '').replace(/```\s*$/, '').trim();
       try { return JSON.parse(t); } catch (e) { const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a >= 0 && b > a) return JSON.parse(t.slice(a, b + 1)); throw Object.assign(new Error('bad answer'), { code: 'unavailable' }); }
     };
