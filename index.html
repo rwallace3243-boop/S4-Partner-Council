@@ -454,6 +454,7 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
 .pftag{font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 9px;background:var(--sunk);color:var(--ink);text-align:center}
 .pftag.blind{background:#FFE9C7;color:#5A3A00}.pftag.strength{background:#D9F2E3;color:#0C4A2A}
 .pfh3{margin:18px 0 8px;font-size:16px}
+.tsrc{font-size:11.5px;color:var(--muted);margin:6px 2px 0;line-height:1.5}.tsrc a{color:var(--accent)}
 #report{width:min(760px,calc(100vw - 20px))}
 .rpbody{font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.62}
 .rpbody p{margin:0 0 14px}
@@ -645,7 +646,7 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
     <div>
       <label for="q" class="eyebrow">Throw a question to the council</label>
       <button type="button" class="rolledbar" id="unroll" hidden><span class="rq" id="rolledQ"></span><span class="rnew">New question</span></button>
-      <textarea id="q" name="q">Our PMO has 70 active projects, executives don't trust the status reports, and we're constantly fighting over priorities. What should we do?</textarea>
+      <textarea id="q" name="q" placeholder="What is happening in your organization?"></textarea>
       <textarea id="ctx" name="ctx" hidden aria-hidden="true" tabindex="-1"></textarea>
     </div>
     <div class="row">
@@ -670,8 +671,8 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
     <div class="role-qs" id="roleQs"></div>
     <form class="ownq" id="ownQ"><label for="ownText">Or enter your own question</label>
       <div class="ownrow"><textarea id="ownText" rows="2" maxlength="1500" placeholder="Type your question, then press Enter"></textarea><button class="btn" type="submit">Ask</button></div></form>
-    <div class="trendbox"><button type="button" class="trendbtn" id="trendBtn"><span class="tdot"></span>Research what is trending now</button>
-      <p class="trendmsg" id="trendMsg" role="status">Anyone can press this. The AI looks for new questions and pains for this role that are not on the list yet.</p>
+    <div class="trendbox"><button type="button" class="trendbtn" id="trendBtn"><span class="tdot"></span>Refresh trends now</button>
+      <p class="trendmsg" id="trendMsg" role="status">Trends refresh by themselves every time this page opens or the role changes.</p>
       <p class="trendfine">An AI scan from Claude's knowledge, not a live web search.</p></div>
   </section>
 
@@ -1398,7 +1399,8 @@ Return ONLY JSON: {"note": "one sentence starting with 'You said' on how the ans
     ans.note = str(d.note,260) || plain; return Object.assign({}, scn, {rec:Object.assign({}, scn.rec, {headline:str(d.headline,180), steps})});
   }catch(e){ ans.note = plain; return scn; }
 }
-const LIVE_ERR = {not_granted:'Live answers need your OK to use Claude on this page. Press the button again and choose Allow.', rate_limited:'Claude is busy right now. Wait a minute and try again.', unavailable:'Live answers only work when this page is opened inside Claude. Restore the sample question to run the scripted session.'};
+const SAMPLE_Q = "Our PMO has 70 active projects, executives don't trust the status reports, and we're constantly fighting over priorities. What should we do?";
+const LIVE_ERR = {not_granted:'Live answers need your OK to use Claude on this page. Press the button again and choose Allow.', rate_limited:'Claude is busy right now. Wait a minute and try again.', unavailable:'Live answers only work when this page is opened inside Claude. Click the PMO question about 70 active projects on the left to play the prepared session.'};
 /* ---------- Turn-taking: show who is talking and who is thinking ---------- */
 let debateT = 0, talker = null;
 function setTalker(id, others){ talker = id; const group = others || SEAT_ORDER;
@@ -1426,7 +1428,7 @@ stepsRefresh();
 async function run(){
   if(running) return; running = true; fast = false;
   audioInit();
-  const q = $('#q').value.trim(), sample = $('#q').defaultValue.trim();
+  const q = $('#q').value.trim(), sample = SAMPLE_Q;
   if(!q){ running = false; $('#hint').textContent = 'Type what is happening in your organization first.'; return; }
   const ctx = $('#ctx').value.trim(), roleName = (ROLES.find(r=>r.qs.includes(q)) || ROLES.find(r=>r.k===roleK)).name;
   const live = q !== sample || !!ctx || SEAT_ORDER.length>5;
@@ -1991,8 +1993,9 @@ opDlg.addEventListener('submit', async e=>{ if(e.target.id!=='opForm') return; e
   btn.disabled = false; });
 
 /* ---------- Trending questions per role: an AI scan anyone can trigger; latest result is shared through the db ---------- */
-var TR = {byRole:{}, busy:false};
-const trClean = d => (Array.isArray(d && d.items) ? d.items : []).map(x=>({q:String((x&&x.q)||'').trim().slice(0,260), why:String((x&&x.why)||'').trim().slice(0,160)})).filter(x=>x.q.length>15).slice(0,3);
+var TR = {byRole:{}, busy:false, tried:{}};
+const trUrl = u => { u = String(u||'').trim(); return /^https:\/\/[^\s"'<>]{4,400}$/.test(u) ? u : ''; };
+const trClean = d => (Array.isArray(d && d.items) ? d.items : []).map(x=>({q:String((x&&x.q)||'').trim().slice(0,260), why:String((x&&x.why)||'').trim().slice(0,160), src:String((x&&x.src)||'').trim().slice(0,70), url:trUrl(x&&x.url)})).filter(x=>x.q.length>15).slice(0,3);
 function trendPrompt(r){ return `You research what enterprise leaders and practitioners are struggling with right now in Agile, product operating models, SAFe, PMO, DevOps and AI adoption.
 ROLE: ${r.name}
 ROLE CONTEXT: ${r.story}
@@ -2002,21 +2005,32 @@ ${r.qs.map(q=>'- '+q).join('\n')}
 Give the 3 most current, trending questions, pains or hopes for this role that are NOT covered above. Favor what has emerged or intensified recently (for example AI changing the role, funding pressure, layoffs, tooling shifts, new framework versions).
 Write each as the person would say it, first person, plain US English, one or two sentences, ending in a question, at most 230 characters. No em dashes.
 For each, add "why": one short phrase on why it is trending now, at most 110 characters.
-Return only JSON: {"items":[{"q":"...","why":"..."}]}`; }
-function trendHTML(){ if(!TR) return ''; const t = TR.byRole[roleK], cur = $('#q').value.trim(); if(!t || !t.items.length) return '';
-  return `<div class="trend-h"><span class="tbadge">Trending now</span><span>AI scan, ${esc(new Date(t.ts).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}))}</span></div>` +
-    t.items.map(x=>`<button type="button" class="role-q trend" data-q="${esc(x.q)}" aria-pressed="${x.q===cur}">${esc(x.q)}${x.why?`<span class="twhy">Why now: ${esc(x.why)}</span>`:''}</button>`).join(''); }
-document.addEventListener('click', async e=>{ if(!e.target.closest('#trendBtn') || TR.busy) return; const msg = $('#trendMsg'), btn = $('#trendBtn'), r = ROLES.find(x=>x.k===roleK);
-  if(!CAP.sample){ msg.textContent = 'Trend research runs in the Claude-hosted version of this page.'; return; }
-  TR.busy = true; btn.disabled = true; btn.classList.add('busy'); msg.textContent = 'Researching what is trending for '+r.name+'. This takes 10 to 30 seconds.';
-  try{ const items = trClean(await CAP.sample.json(trendPrompt(r), {modelTier:'default', cache:false}));
+SOURCES: if you have a web search tool, use it first. Search the live internet for what this role is discussing in the last 30 days: news and trade articles, LinkedIn posts, Reddit and other forum threads, X and Threads, conference talks and analyst notes. Base the three items on what you find, and for each give "src" (the publication, site or community, at most 60 characters) and "url" (the https link to the page you found). If you have no web search tool, answer from what you know and set "src" and "url" to empty strings. Never invent a source or a link.
+Today is ${new Date().toDateString()}.
+Return only JSON: {"items":[{"q":"...","why":"...","src":"...","url":"..."}]}`; }
+function trendHTML(){ if(!TR) return ''; const t = TR.byRole[roleK], cur = $('#q').value.trim(); if(!t || !t.items.length) return TR.busy===roleK ? `<div class="trend-h"><span class="tbadge">Trending now</span><span>Looking for the latest…</span></div>` : '';
+  const web = t.items.some(x=>x.url), when = new Date(t.ts).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}), links = t.items.filter(x=>x.url);
+  return `<div class="trend-h"><span class="tbadge">Trending now</span><span>${web ? 'Live web search' : 'AI scan'}, ${esc(when)}${TR.busy===roleK ? ' · refreshing…' : ''}</span></div>` +
+    t.items.map(x=>`<button type="button" class="role-q trend" data-q="${esc(x.q)}" aria-pressed="${x.q===cur}">${esc(x.q)}${x.why?`<span class="twhy">Why now: ${esc(x.why)}${x.src?' · Source: '+esc(x.src):''}</span>`:''}</button>`).join('') +
+    (links.length ? `<p class="tsrc">Sources: ${links.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.src || 'link')}</a>`).join(' · ')}</p>` : ''); }
+/* Trends refresh by themselves: when the page opens, when the role changes, and when someone comes back to the tab after a while. The button forces a refresh. */
+async function trendScan(k, manual){ const r = ROLES.find(x=>x.k===k), msg = $('#trendMsg'), btn = $('#trendBtn'); if(!r || TR.busy) return;
+  if(!CAP.sample){ if(manual) msg.textContent = 'Trend research runs in the Claude-hosted version of this page.'; return; }
+  TR.busy = k; TR.tried[k] = Date.now(); btn.disabled = true; btn.classList.add('busy'); msg.textContent = 'Looking for what is trending for '+r.name+' right now…'; if(!running) renderRoles();
+  try{ const items = trClean(await CAP.sample.json(trendPrompt(r), {modelTier:'default', cache:false, web:true}));
     if(!items.length) throw new Error('empty');
-    const doc = {role:r.k, items, ts:Date.now(), byName:(K.me&&K.me.name)||''}; TR.byRole[r.k] = doc;
+    const doc = {role:r.k, items, ts:Date.now(), web:items.some(x=>x.url), byName:''}; TR.byRole[r.k] = doc;
     if(K.db && K.canWrite!==false){ try{ await K.db.collection('trending').doc(r.k).set(doc); }catch(err){} }
-    msg.textContent = items.length+' trending question'+(items.length>1?'s':'')+' added above. Click one to put it to the council.'; renderRoles(); }
-  catch(err){ msg.textContent = err && err.code==='not_granted' ? 'Trend research needs permission to ask Claude.' : err && err.code==='rate_limited' ? 'One moment, then try again.' : 'Could not complete the research just now. Please try again.'; }
-  TR.busy = false; btn.disabled = false; btn.classList.remove('busy'); });
-function trendWatch(){ if(!K.db) return; try{ K.db.collection('trending').limit(40).onSnapshot(snap=>{ snap.docs.forEach(d=>{ const v = d.data()||{}; const items = trClean(v); if(items.length && ROLES.some(r=>r.k===d.id) && (!TR.byRole[d.id] || (v.ts||0) >= TR.byRole[d.id].ts)) TR.byRole[d.id] = {items, ts:+v.ts||Date.now()}; }); if(!running) renderRoles(); }, ()=>{}); }catch(e){} }
+    msg.textContent = 'Trends refresh every time this page opens. Last checked just now.'; }
+  catch(err){ msg.textContent = err && err.code==='not_granted' ? 'Trend research needs permission to ask Claude. Press the button to allow it.' : err && err.code==='rate_limited' ? 'One moment, then try again.' : 'Could not refresh the trends just now. Press the button to try again.'; }
+  TR.busy = false; btn.disabled = false; btn.classList.remove('busy'); if(!running) renderRoles(); }
+document.addEventListener('click', e=>{ if(e.target.closest('#trendBtn')) trendScan(roleK, true); });
+const trendAuto = () => { if(!CAP.sample || running || document.hidden) return; const last = TR.tried[roleK]; if(!last || Date.now() - last > 10*60*1000) trendScan(roleK, false); };
+(function(){ let n = 0; const iv = setInterval(()=>{ if(CAP.sample){ clearInterval(iv); setTimeout(trendAuto, 1500); } else if(++n > 40) clearInterval(iv); }, 500); })();
+$('#roleSel').addEventListener('change', ()=> setTimeout(trendAuto, 50));
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) trendAuto(); });
+window.addEventListener('pageshow', e=>{ if(e.persisted) trendAuto(); });
+function trendWatch(){ if(!K.db) return; try{ K.db.collection('trending').limit(40).onSnapshot(snap=>{ snap.docs.forEach(d=>{ const v = d.data()||{}; const items = trClean(v); if(items.length && ROLES.some(r=>r.k===d.id) && (!TR.byRole[d.id] || (v.ts||0) >= TR.byRole[d.id].ts)) TR.byRole[d.id] = {items, ts:+v.ts||Date.now(), web:!!v.web}; }); if(!running) renderRoles(); }, ()=>{}); }catch(e){} }
 (function(){ let n = 0; const iv = setInterval(()=>{ if(K.db){ clearInterval(iv); trendWatch(); } else if(++n > 40) clearInterval(iv); }, 500); })();
 function askNow(q){ if(running || !q) return; $('#q').value = q; $('#ctx').value = ''; rollAsk(false); renderRoles(); if(window.innerWidth < 1280) $('#stage').scrollIntoView({behavior:reduce?'auto':'smooth', block:'start'}); $('#ask').requestSubmit(); }
 document.addEventListener('submit', e=>{ if(e.target.id!=='ownQ') return; e.preventDefault(); const t = $('#ownText'), q = t.value.trim(); if(!q){ t.focus(); return; } if(running) return; t.value = ''; askNow(q); });
@@ -2619,7 +2633,8 @@ $('#invForm').addEventListener('submit', async e=>{ e.preventDefault(); const ms
 $('#inviteTile').addEventListener('click',()=>{ renderBench(); $('#gMsg').textContent=''; invite.showModal(); });
 /* ---------- Build history ---------- */
 const BUILDS = [
-  {n:29, d:'28 Nov 2026', t:'Header tidy', c:['Removed the Clickable prototype label from the top right']},
+  {n:30, d:'28 Nov 2026', t:'Trends refresh on every visit, blank question note', c:['The question note now starts empty','Trending questions now refresh by themselves when the page opens, when the role changes and when you come back to the tab','Each trend can carry its source and a link when the scan had live web search','The button now forces a refresh']},
+{n:29, d:'28 Nov 2026', t:'Header tidy', c:['Removed the Clickable prototype label from the top right']},
 {n:28, d:'28 Nov 2026', t:'Council report', c:['New Council report: a reporter-style account of the discussion, the debates and the recommendation, written for members and customers to read','Download it as a Synergies4 PDF or copy the text','Every report is saved in the history, and with the member question it belongs to']},
 {n:27, d:'28 Nov 2026', t:'Members: sign up, ask, and see the history', c:['New Members button. Sign up with your name, organization and role','My questions shows each question you asked with the debate and the recommendation','All member questions shows what every member asked, by role, never by name','Partners see member questions waiting for review and approve or adjust their own twin\'s view. Members see the partner-checked mark']},
 {n:26, d:'28 Nov 2026', t:'Feedback PDF, Luma walk-through and a full history store', c:['Each feedback gift downloads as a single-page, dated Synergies4 PDF, for the giver and the receiver','Every council session a partner runs is now saved: question, answers, each twin\'s view, the debate and the recommendation','Every partner-room event is saved with its date','Coach Luma walks each partner through a gift: agree or not, how it lands, and optional actions. The answers are saved with the gift','The who-gave-to-whom grid shows a big check mark and days since the last feedback, turning green, yellow, then red','New Records view in the Partners Only room shows what is stored and downloads it all']},
