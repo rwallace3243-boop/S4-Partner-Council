@@ -346,6 +346,30 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
 .role-lab{display:block;font-family:var(--display);font-weight:700;font-size:15px;margin:6px 0 6px}
 .role-sel{width:100%;font:inherit;font-family:var(--display);font-weight:700;font-size:15px;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
 .role-sel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.role-src{margin:8px 0 10px;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.rbadge{display:inline-block;font-family:var(--mono);font-weight:700;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ok);background:var(--ok-soft);border-radius:999px;padding:3px 9px;margin-right:4px}
+.role-q{position:relative;cursor:pointer}
+.role-q .rank{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.14);font-family:var(--display);font-weight:800;font-size:11px;margin-right:8px;vertical-align:1px}
+.role-q.trend{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.role-q .twhy{display:block;margin-top:5px;font-size:12.5px;color:var(--muted)}
+.trend-h{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:12.5px;color:var(--muted)}
+.tbadge{font-family:var(--mono);font-weight:700;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--accent);border-radius:999px;padding:3px 9px}
+.ownq{margin-top:12px}
+.ownq label{display:block;font-family:var(--display);font-weight:700;font-size:14px;margin-bottom:6px}
+.ownrow{display:flex;gap:8px;align-items:stretch}
+.ownrow textarea{flex:1 1 auto;min-width:0;font:inherit;font-size:14.5px;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:9px 12px;resize:vertical}
+.ownrow textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ownrow .btn{flex:0 0 auto;padding:9px 16px}
+.trendbox{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.trendbtn{display:inline-flex;align-items:center;gap:8px;width:100%;justify-content:center;font-family:var(--display);font-weight:700;font-size:14px;color:var(--accent);background:transparent;border:1.5px solid var(--accent);border-radius:999px;padding:10px 16px;cursor:pointer}
+.trendbtn:hover{background:var(--accent-soft)}
+.trendbtn:disabled{opacity:.7;cursor:progress}
+.tdot{width:9px;height:9px;border-radius:50%;background:var(--cta)}
+.trendbtn.busy .tdot{animation:tpulse .8s ease-in-out infinite alternate}
+@keyframes tpulse{from{transform:scale(.6);opacity:.5}to{transform:scale(1.25);opacity:1}}
+@media (prefers-reduced-motion:reduce){.trendbtn.busy .tdot{animation:none}}
+.trendmsg{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.trendfine{margin:4px 0 0;font-size:11.5px;color:var(--muted);opacity:.85}
 .top .topr{flex:0 0 auto}
 @media (max-width:560px){.top .ask .row{flex-direction:row}}
 .roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
@@ -487,11 +511,17 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
   <div class="board">
   <div class="col-l" id="colL">
   <section class="picker" aria-label="Top questions by role">
-    <div class="eyebrow">Top questions by role</div>
+    <div class="eyebrow">Research-based · top issues by role</div>
     <label class="role-lab" for="roleSel">Your role or title</label>
     <select class="role-sel" id="roleSel"></select>
     <p class="role-story" id="roleStory"></p>
+    <p class="role-src" id="roleSrc"></p>
     <div class="role-qs" id="roleQs"></div>
+    <form class="ownq" id="ownQ"><label for="ownText">Or enter your own question</label>
+      <div class="ownrow"><textarea id="ownText" rows="2" maxlength="1500" placeholder="Type your question, then press Enter"></textarea><button class="btn" type="submit">Ask</button></div></form>
+    <div class="trendbox"><button type="button" class="trendbtn" id="trendBtn"><span class="tdot"></span>Research what is trending now</button>
+      <p class="trendmsg" id="trendMsg" role="status">Anyone can press this. The AI looks for new questions and pains for this role that are not on the list yet.</p>
+      <p class="trendfine">An AI scan from Claude's knowledge, not a live web search.</p></div>
   </section>
 
 
@@ -500,7 +530,7 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
   <div class="stage" id="stage">
     <canvas id="scene" aria-label="3D boardroom with five partner twin avatars seated around an oval table"></canvas>
     <div class="labels" id="labels"></div>
-    <div class="stage-hint" id="stageHint">Drag to look around · scroll to zoom · hover a partner</div>
+    <div class="stage-hint" id="stageHint">Hover a partner for a quick introduction</div>
     <button class="sound" id="sound" type="button" aria-pressed="true">Sound on</button>
   </div>
 
@@ -626,8 +656,8 @@ function buildScene(){
   controls.enableDamping = true; controls.enablePan = false;
   controls.minPolarAngle = 0.3; controls.maxPolarAngle = 1.3;
   controls.minDistance = 6; controls.maxDistance = 18;
-  controls.autoRotate = !reduce; controls.autoRotateSpeed = 0.35;
-  controls.minAzimuthAngle = -1.1; controls.maxAzimuthAngle = 1.1;
+  controls.autoRotate = false; controls.enableRotate = false; controls.enableZoom = false; controls.enabled = false; /* fixed council view, per Rob */ canvas.style.touchAction = 'auto';
+  controls.minAzimuthAngle = -1.2; controls.maxAzimuthAngle = 1.2;
   controls.addEventListener('start',()=>{controls.autoRotate=false;});
 
   const mat = (c,o={}) => new THREE.MeshStandardMaterial(Object.assign({color:c, roughness:.75, metalness:0, envMapIntensity:.3},o));
@@ -800,7 +830,7 @@ function buildScene(){
   });
 
   function resize(){const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h;
-    const far = w<560 ? 14.5 : 9.4; camera.position.set(0, far*0.66, far*0.76); camera.updateProjectionMatrix(); controls.update();}
+    const far = w<560 ? 14.5 : 9.4, R = far*Math.hypot(.66,.76), pol = Math.atan2(.76,.66), az = 1.1, tg = controls.target; camera.position.set(tg.x + R*Math.sin(pol)*Math.sin(az), tg.y + R*Math.cos(pol), tg.z + R*Math.sin(pol)*Math.cos(az)); camera.updateProjectionMatrix(); controls.update();}
   new ResizeObserver(resize).observe(stage); resize();
 
   const v = new THREE.Vector3(), clock = new THREE.Clock();
@@ -1399,12 +1429,12 @@ function renderRoles(){
   const sel = $('#roleSel'); if(!sel.options.length) sel.innerHTML = ROLES.map(r=>`<option value="${r.k}">${esc(r.name)}</option>`).join(''); sel.value = roleK;
   const r = ROLES.find(x=>x.k===roleK), cur = $('#q').value.trim();
   $('#roleStory').textContent = r.story;
-  $('#roleQs').innerHTML = r.qs.map((q,i)=>`<button type="button" class="role-q ${(r.k==='s4' ? i%2===0 : i%3===0)?'red':'yel'}" data-i="${i}" aria-pressed="${q===cur}">${esc(q)}</button>`).join('');
+  $('#roleSrc').innerHTML = `<span class="rbadge">Research-based</span> ${r.k==='s4' ? 'The five challenges that come up most across Synergies4 partner work.' : 'The top challenges, pains and hopes for this role, from the Synergies4 Top 10 Roles, Top 30 Challenges research.'} <b>Click one to put it to the council.</b>`;
+  $('#roleQs').innerHTML = r.qs.map((q,i)=>`<button type="button" class="role-q ${(r.k==='s4' ? i%2===0 : i%3===0)?'red':'yel'}" data-q="${esc(q)}" aria-pressed="${q===cur}"><span class="rank">${i+1}</span>${esc(q)}</button>`).join('') + trendHTML();
 }
 $('#roleSel').addEventListener('change', e=>{ roleK = e.target.value; renderRoles(); });
-$('#roleQs').addEventListener('click', e=>{ const b = e.target.closest('.role-q'); if(!b || running) return; const r = ROLES.find(x=>x.k===roleK);
-  $('#q').value = r.qs[+b.dataset.i]; renderRoles(); $('#ask').scrollIntoView({behavior:reduce?'auto':'smooth', block:'nearest'}); $('#ctx').value = ''; rollAsk(false); $('#hint').textContent = 'Question loaded. Press Enter to throw it to the council.'; $('#q').focus({preventScroll:true}); });
-$('#q').addEventListener('input', ()=>{ document.querySelectorAll('.role-q').forEach(b=>b.setAttribute('aria-pressed', b.textContent===$('#q').value.trim())); });
+$('#roleQs').addEventListener('click', e=>{ const b = e.target.closest('.role-q'); if(!b || running) return; askNow(b.dataset.q); });
+$('#q').addEventListener('input', ()=>{ document.querySelectorAll('.role-q').forEach(b=>b.setAttribute('aria-pressed', b.dataset.q===$('#q').value.trim())); });
 renderRoles();
 document.addEventListener('click', e=>{ const b = e.target.closest('#reconsider'); if(!b || running) return; const more = $('#more').value.trim(); if(!more){ $('#more').focus(); return; }
   const c = $('#ctx'); c.value = (c.value.trim() ? c.value.trim()+'\n' : '') + more; $('#stage').scrollIntoView({behavior:reduce?'auto':'smooth', block:'start'}); run(); });
@@ -1802,6 +1832,38 @@ opDlg.addEventListener('submit', async e=>{ if(e.target.id!=='opForm') return; e
   catch(err){ msg.textContent = 'Could not save just now. Please try again.'; }
   btn.disabled = false; });
 
+/* ---------- Trending questions per role: an AI scan anyone can trigger; latest result is shared through the db ---------- */
+var TR = {byRole:{}, busy:false};
+const trClean = d => (Array.isArray(d && d.items) ? d.items : []).map(x=>({q:String((x&&x.q)||'').trim().slice(0,260), why:String((x&&x.why)||'').trim().slice(0,160)})).filter(x=>x.q.length>15).slice(0,3);
+function trendPrompt(r){ return `You research what enterprise leaders and practitioners are struggling with right now in Agile, product operating models, SAFe, PMO, DevOps and AI adoption.
+ROLE: ${r.name}
+ROLE CONTEXT: ${r.story}
+QUESTIONS WE ALREADY LIST (do not repeat or lightly reword these):
+${r.qs.map(q=>'- '+q).join('\n')}
+
+Give the 3 most current, trending questions, pains or hopes for this role that are NOT covered above. Favor what has emerged or intensified recently (for example AI changing the role, funding pressure, layoffs, tooling shifts, new framework versions).
+Write each as the person would say it, first person, plain US English, one or two sentences, ending in a question, at most 230 characters. No em dashes.
+For each, add "why": one short phrase on why it is trending now, at most 110 characters.
+Return only JSON: {"items":[{"q":"...","why":"..."}]}`; }
+function trendHTML(){ if(!TR) return ''; const t = TR.byRole[roleK], cur = $('#q').value.trim(); if(!t || !t.items.length) return '';
+  return `<div class="trend-h"><span class="tbadge">Trending now</span><span>AI scan, ${esc(new Date(t.ts).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}))}</span></div>` +
+    t.items.map(x=>`<button type="button" class="role-q trend" data-q="${esc(x.q)}" aria-pressed="${x.q===cur}">${esc(x.q)}${x.why?`<span class="twhy">Why now: ${esc(x.why)}</span>`:''}</button>`).join(''); }
+document.addEventListener('click', async e=>{ if(!e.target.closest('#trendBtn') || TR.busy) return; const msg = $('#trendMsg'), btn = $('#trendBtn'), r = ROLES.find(x=>x.k===roleK);
+  if(!CAP.sample){ msg.textContent = 'Trend research runs in the Claude-hosted version of this page.'; return; }
+  TR.busy = true; btn.disabled = true; btn.classList.add('busy'); msg.textContent = 'Researching what is trending for '+r.name+'. This takes 10 to 30 seconds.';
+  try{ const items = trClean(await CAP.sample.json(trendPrompt(r), {modelTier:'default', cache:false}));
+    if(!items.length) throw new Error('empty');
+    const doc = {role:r.k, items, ts:Date.now(), byName:(K.me&&K.me.name)||''}; TR.byRole[r.k] = doc;
+    if(K.db && K.canWrite!==false){ try{ await K.db.collection('trending').doc(r.k).set(doc); }catch(err){} }
+    msg.textContent = items.length+' trending question'+(items.length>1?'s':'')+' added above. Click one to put it to the council.'; renderRoles(); }
+  catch(err){ msg.textContent = err && err.code==='not_granted' ? 'Trend research needs permission to ask Claude.' : err && err.code==='rate_limited' ? 'One moment, then try again.' : 'Could not complete the research just now. Please try again.'; }
+  TR.busy = false; btn.disabled = false; btn.classList.remove('busy'); });
+function trendWatch(){ if(!K.db) return; try{ K.db.collection('trending').limit(40).onSnapshot(snap=>{ snap.docs.forEach(d=>{ const v = d.data()||{}; const items = trClean(v); if(items.length && ROLES.some(r=>r.k===d.id) && (!TR.byRole[d.id] || (v.ts||0) >= TR.byRole[d.id].ts)) TR.byRole[d.id] = {items, ts:+v.ts||Date.now()}; }); if(!running) renderRoles(); }, ()=>{}); }catch(e){} }
+(function(){ let n = 0; const iv = setInterval(()=>{ if(K.db){ clearInterval(iv); trendWatch(); } else if(++n > 40) clearInterval(iv); }, 500); })();
+function askNow(q){ if(running || !q) return; $('#q').value = q; $('#ctx').value = ''; rollAsk(false); renderRoles(); if(window.innerWidth < 1280) $('#stage').scrollIntoView({behavior:reduce?'auto':'smooth', block:'start'}); $('#ask').requestSubmit(); }
+document.addEventListener('submit', e=>{ if(e.target.id!=='ownQ') return; e.preventDefault(); const t = $('#ownText'), q = t.value.trim(); if(!q){ t.focus(); return; } if(running) return; t.value = ''; askNow(q); });
+document.addEventListener('keydown', e=>{ if(e.target.id==='ownText' && e.key==='Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); $('#ownQ').requestSubmit(); } });
+
 /* ---------- Special guests: upload a profile and picture, seat them at the table ---------- */
 const GUEST = {remote:[], local:[], slots:[null,null], dirty:false, ids:['guest1','guest2']};
 const gAll = () => GUEST.remote.concat(GUEST.local);
@@ -1919,6 +1981,7 @@ $('#invForm').addEventListener('submit', async e=>{ e.preventDefault(); const ms
 $('#inviteTile').addEventListener('click',()=>{ renderBench(); $('#gMsg').textContent=''; invite.showModal(); });
 /* ---------- Build history ---------- */
 const BUILDS = [
+  {n:21, d:'28 Nov 2026', t:'Research-based questions, trending scan, fixed room view', c:['Role questions are marked as research-based top issues and numbered','Click any question and it goes straight to the council','A box under the last question takes your own question','New button: the AI looks for trending questions for the role and adds them to the list','The boardroom view is fixed: no rotating or zooming']},
   {n:20, d:'28 Nov 2026', t:'Cleaner header', c:['Removed the draft disclaimer banner under the header. Twin views are still labeled as inferred in the session']},
   {n:19, d:'26 Nov 2026', t:'Branded PDF one-pager, Synergies4 top 5 challenges', c:['The one-pager now downloads as a Synergies4 branded PDF: logo, blue title band, brand colors and a footer on every page','New entry in the role list: the five challenges Synergies4 partners keep coming back to']},
   {n:18, d:'26 Nov 2026', t:'Conclusion one-pager, simpler question and role picker', c:['When the council concludes, the recommendation pops up as a one-page summary: question, steps, debates, where each twin landed','Validate it on the page with Agree or Not quite, and partners can save feedback','Download the one-pager as a Word file, or copy it as text','The question note is smaller: no specifics box, press Enter to throw it, then it rolls up out of the way','Role or title is now one drop-down']},
