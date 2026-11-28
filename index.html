@@ -370,6 +370,17 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
 @media (prefers-reduced-motion:reduce){.trendbtn.busy .tdot{animation:none}}
 .trendmsg{margin:8px 0 0;font-size:13px;color:var(--muted)}
 .trendfine{margin:4px 0 0;font-size:11.5px;color:var(--muted);opacity:.85}
+.otq{margin:0 0 6px;font-family:var(--display);font-weight:600;font-size:15.5px;line-height:1.4}
+.step.askstep.pending{display:none}
+.step.askstep .num{color:var(--luma);font-weight:800}
+.session.live>h2,.session.live>.sub{display:none}
+.session.live .steps{display:flex;flex-direction:column-reverse}
+.session.live .steps>.step{order:0}
+.session.live .step.pending{display:none}
+.session.live .steps>.step:nth-child(5){order:2}
+.session.live .steps>.step:nth-child(6){order:1}
+.session.live .steps>.step{border-top:0;border-bottom:1px solid var(--line)}
+.session.live #s3{display:flex;flex-direction:column-reverse}
 .top .topr{flex:0 0 auto}
 @media (max-width:560px){.top .ask .row{flex-direction:row}}
 .roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
@@ -543,13 +554,16 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
   <section class="session" aria-live="polite">
     <h2>Council session</h2>
     <p class="sub">Your question goes straight to the partners. You hear a few seconds of them talking it over, Coach Luma asks you anything they need to know, they confer again, and then she reports their debates, decisions and recommendation. The transcript below records everything.</p>
-    <div class="step"><div class="num">01</div><div><h3>Your question goes to the council</h3><div id="s1"><p class="empty">Waiting for a question.</p></div></div></div>
+    <div class="steps" id="steps">
+    <div class="step"><div class="num">01</div><div><h3>On-the-Table</h3><div id="s1"><p class="empty">Waiting for a question.</p></div></div></div>
+    <div class="step askstep"><div class="num">?</div><div><h3>The partners ask you</h3><div id="sq"></div></div></div>
     <div class="step"><div class="num">02</div><div><h3>Each twin takes a view</h3>
       <div class="legend"><span class="chip approved">Approved partner position</span><span class="chip inferred">Inferred likely position</span><span class="chip general">General AI analysis</span></div>
       <div id="s2" class="views"><p class="empty">The relevant twins will appear here.</p></div></div></div>
     <div class="step"><div class="num">03</div><div><h3>What the twins debated</h3><div id="s3"><p class="empty">The council debates before it answers.</p></div></div></div>
     <div class="step"><div class="num">04</div><div><h3>Council recommendation</h3><div id="s4"><p class="empty">One synthesized answer from Synergies4.</p></div></div></div>
     <div class="step"><div class="num">05</div><div><h3>Luma's handoff</h3><div id="s5"><p class="empty">Try a product, see a demo, talk with a partner, or add your specifics and have the council reconsider.</p></div></div></div>
+    </div>
   </section>
 
   </div>
@@ -1204,10 +1218,10 @@ let skipHook = null;
 function askUser(question){
   return new Promise(res=>{
     if(fast) return res(null);
-    $('#s1').insertAdjacentHTML('beforeend', `<div class="result" id="qbox"><b>The partners have a question for you:</b> ${esc(question.text)}
+    $('#sq').innerHTML = ''; $('#sq').insertAdjacentHTML('beforeend', `<div class="result" id="qbox"><b>The partners have a question for you:</b> ${esc(question.text)}
       <div class="row" role="group" aria-label="Your answer">${question.options.map((o,i)=>`<button class="pill ans" type="button" data-k="${i}">${esc(o.label)}</button>`).join('')}<button class="pill ans" type="button" data-k="">Skip</button></div>
       <form class="own" id="ownForm"><label for="ownText">Or answer in your own words</label><div class="ownrow"><input id="ownText" maxlength="500" autocomplete="off" placeholder="Type your answer${CAP.dict?', or press Speak':''}">${CAP.dict?'<button type="button" class="pill mic" id="ownMic" aria-pressed="false">Speak</button>':''}<button type="submit" class="pill send">Send</button></div><div class="ownmsg" id="ownMsg" role="status"></div></form></div>`);
-    const box = $('#qbox'); box.scrollIntoView({behavior:reduce?'auto':'smooth', block:'nearest'});
+    const box = $('#qbox'); if(!wideMQ.matches) box.scrollIntoView({behavior:reduce?'auto':'smooth', block:'nearest'});
     let offs = [], listening = false, base = '';
     const stopMic = ()=>{ if(listening && CAP.dict){ try{ CAP.dict.stop().catch(()=>{}); }catch(e){} } offs.forEach(f=>{ try{ f(); }catch(e){} }); offs=[]; listening=false; };
     const finish = o=>{ stopMic(); box.innerHTML = `<b>The partners asked:</b> ${esc(question.text)}<br><b>You answered:</b> ${o ? esc(o.label) : 'Skipped'}`; skipHook = null; res(o); };
@@ -1255,16 +1269,19 @@ function setTalker(id, others){ talker = id; const group = others || SEAT_ORDER;
 function startDebate(){ stopDebate(); if(fast) return; const next = ()=>{ const pool = SEAT_ORDER.filter(x=>x!==talker); setTalker(pool[Math.floor(Math.random()*pool.length)]); debateT = setTimeout(next, 1500+Math.random()*1400); }; next(); }
 function stopDebate(){ clearTimeout(debateT); debateT = 0; talker = null;
   SEAT_ORDER.forEach(x=>{ const l = S.labels && S.labels[x], card = document.querySelector(`.seat[data-id="${x}"]`); if(l) l.d.classList.remove('talking','pondering'); if(card) card.classList.remove('pondering','thinking'); S.active.delete(x); }); }
-function endRun(msg){ stopDebate(); quiet(); SEAT_ORDER.forEach(id=>{setSeat(id,null,'Seated'); say(id,'');}); if(S.ok){ say('luma',''); S.lumaBusy=false; S.glowTarget=.25; }
+function endRun(msg){ document.querySelector('.session').classList.remove('live'); stopDebate(); quiet(); SEAT_ORDER.forEach(id=>{setSeat(id,null,'Seated'); say(id,'');}); if(S.ok){ say('luma',''); S.lumaBusy=false; S.glowTarget=.25; }
   $('#hint').textContent = msg; $('#go').disabled = false; $('#skip').hidden = true; running = false; }
 
 function qOnTable(q, ctx){ const gs = SEAT_ORDER.filter(id=>PARTNERS[id].guest).map(id=>PARTNERS[id].name);
-  return `<div class="view"><p style="margin:0 0 6px"><b>On the table:</b> ${esc(q)}</p>${ctx?`<p style="margin:0 0 6px"><b>Your specifics:</b> ${esc(ctx)}</p>`:''}
+  return `<div class="view"><p class="otq">&ldquo;${esc(q)}&rdquo;</p>${ctx?`<p style="margin:0 0 6px"><b>Your specifics:</b> ${esc(ctx)}</p>`:''}
   <p class="src">With the five partner twins: Chris, Robert, Raymond, Sohaib and Rance.${gs.length ? ' Joined by special guest'+(gs.length>1?'s ':' ')+esc(gs.join(' and '))+'.' : ''}</p></div>`; }
 const wideMQ = matchMedia('(min-width:1280px)');
-new MutationObserver(ms=>{ if(!wideMQ.matches) return; const colR = $('#colR'); let n = null;
-  ms.forEach(m=>m.addedNodes.forEach(x=>{ if(x.nodeType===1) n = x; })); if(!n || !colR.contains(n)) return;
-  const dy = n.getBoundingClientRect().top - colR.getBoundingClientRect().top - 14; colR.scrollTo({top: colR.scrollTop + dy, behavior: reduce?'auto':'smooth'}); }).observe(document.querySelector('.session'), {childList:true, subtree:true});
+function stepsRefresh(){ document.querySelectorAll('#steps .step').forEach(st=>{ const body = st.querySelector('#s1,#sq,#s2,#s3,#s4,#s5'); st.classList.toggle('pending', !body || !body.children.length || [...body.children].every(c=>c.classList.contains('empty'))); }); }
+/* newest first: when something new lands in a step, bring the top of the panel into view */
+new MutationObserver(ms=>{ stepsRefresh(); if(!document.querySelector('.session').classList.contains('live') || !wideMQ.matches) return; let hit = false;
+  ms.forEach(m=>{ if(/^s[1-5q]$/.test(m.target.id||'') && m.addedNodes.length) hit = true; }); if(!hit) return;
+  $('#colR').scrollTo({top:0, behavior: reduce?'auto':'smooth'}); }).observe(document.querySelector('.session'), {childList:true, subtree:true});
+stepsRefresh();
 async function run(){
   if(running) return; running = true; fast = false;
   audioInit();
@@ -1273,7 +1290,7 @@ async function run(){
   const ctx = $('#ctx').value.trim(), roleName = (ROLES.find(r=>r.qs.includes(q)) || ROLES.find(r=>r.k===roleK)).name;
   const live = q !== sample || !!ctx || SEAT_ORDER.length>5;
   $('#go').disabled = true; $('#skip').hidden = true; rollAsk(true);
-  ['s2','s3','s4','s5'].forEach(id=>$('#'+id).innerHTML='');
+  ['sq','s2','s3','s4','s5'].forEach(id=>$('#'+id).innerHTML=''); document.querySelector('.session').classList.add('live'); stepsRefresh();
   SEAT_ORDER.forEach(id=>{setSeat(id,null,'Seated'); say(id,'');});
   chatterUsed = false; curQ = q; curCtx = ctx;
   if(S.ok){ drawCard(q); S.cardT=0; S.glowTarget=.6; S.controls.autoRotate=false; }
@@ -1311,7 +1328,7 @@ async function run(){
     setTalker(t.b, [t.a]); say(t.b,esc(t.bSays));
     await wait(2400);
     stopDebate(); say(t.a,''); say(t.b,'');
-    $('#s3').insertAdjacentHTML('beforeend', renderTension(t) + agreeBlock('t'+scn.tensions.indexOf(t), t.res));
+    $('#s3').insertAdjacentHTML('beforeend', '<div class="tpair">' + renderTension(t) + agreeBlock('t'+scn.tensions.indexOf(t), t.res) + '</div>');
     setSeat(t.a,'done','View shared'); setSeat(t.b,'done','View shared');
     await lumaSpeak(`${PARTNERS[t.a].name.split(' ')[0]} and ${PARTNERS[t.b].name.split(' ')[0]} debated this. ${t.res}`);
     if(S.ok) say('luma','');
@@ -1981,6 +1998,7 @@ $('#invForm').addEventListener('submit', async e=>{ e.preventDefault(); const ms
 $('#inviteTile').addEventListener('click',()=>{ renderBench(); $('#gMsg').textContent=''; invite.showModal(); });
 /* ---------- Build history ---------- */
 const BUILDS = [
+  {n:22, d:'28 Nov 2026', t:'Newest first in the session panel', c:['The newest item is always at the top: the partners\' question, then views, debates and the recommendation as they arrive. Older items move down','The intro text disappears once a session starts','Step one is now called On-the-Table and shows your question in quotes']},
   {n:21, d:'28 Nov 2026', t:'Research-based questions, trending scan, fixed room view', c:['Role questions are marked as research-based top issues and numbered','Click any question and it goes straight to the council','A box under the last question takes your own question','New button: the AI looks for trending questions for the role and adds them to the list','The boardroom view is fixed: no rotating or zooming']},
   {n:20, d:'28 Nov 2026', t:'Cleaner header', c:['Removed the draft disclaimer banner under the header. Twin views are still labeled as inferred in the session']},
   {n:19, d:'26 Nov 2026', t:'Branded PDF one-pager, Synergies4 top 5 challenges', c:['The one-pager now downloads as a Synergies4 branded PDF: logo, blue title band, brand colors and a footer on every page','New entry in the role list: the five challenges Synergies4 partners keep coming back to']},
