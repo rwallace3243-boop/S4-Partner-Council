@@ -1,0 +1,57 @@
+// The only place the Anthropic API key is used. The browser sends the council prompt
+// with the member's sign-in token; this function checks the token, applies a daily
+// limit per member, calls Claude and returns the text.
+import Anthropic from "@anthropic-ai/sdk";
+import { createClient } from "@supabase/supabase-js";
+
+const MODEL = process.env.COUNCIL_MODEL || "claude-opus-5-5";
+const EFFORT = process.env.COUNCIL_EFFORT || "medium";
+const DAILY_LIMIT = Number(process.env.DAILY_LIMIT || 60); // Claude calls per member per day
+const MAX_PROMPT_CHARS = 80000;
+
+const anthropic = new Anthropic(); // reads ANTHROPIC_API_KEY
+const admin = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
+  auth: { persistSession: false },
+});
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") return res.status(405).json({ code: "method_not_allowed" });
+
+  const token = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+  if (!token) return res.status(401).json({ code: "not_signed_in" });
+  const { data: auth, error: authError } = await admin.auth.getUser(token);
+  if (authError || !auth?.user) return res.status(401).json({ code: "not_signed_in" });
+  const uid = auth.user.id;
+
+  const prompt = typeof req.body?.prompt === "string" ? req.body.prompt : "";
+  if (!prompt.trim()) return res.status(400).json({ code: "invalid_argument" });
+  if (prompt.length > MAX_PROMPT_CHARS) return res.status(413).json({ code: "too_large" });
+
+  // Daily limit, counted in the database so it holds across server instances.
+  const day = new Date().toISOString().slice(0, 10);
+  const { data: used, error: usageError } = await admin.rpc("bump_usage", { p_uid: uid, p_day: day });
+  if (usageError) return res.status(500).json({ code: "usage_unavailable" });
+  if (used > DAILY_LIMIT) return res.status(429).json({ code: "rate_limited", message: "Daily limit reached." });
+
+  try {
+    const stream = anthropic.beta.messages.stream({
+      model: MODEL,
+      max_tokens: 16000,
+      output_config: { effort: EFFORT },
+      // If Claude's safety checks decline a request, let the API retry on its default fallback model.
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default",
+      messages: [{ role: "user", content: prompt }],
+    });
+    const message = await stream.finalMessage();
+    if (message.stop_reason === "refusal") return res.status(200).json({ code: "refused", text: "" });
+    const text = message.content.filter((b) => b.type === "text").map((b) => b.text).join("");
+    return res.status(200).json({ text, truncated: message.stop_reason === "max_tokens" });
+  } catch (error) {
+    if (error instanceof Anthropic.RateLimitError) return res.status(429).json({ code: "rate_limited" });
+    if (error instanceof Anthropic.AuthenticationError) return res.status(500).json({ code: "server_key_invalid" });
+    if (error instanceof Anthropic.BadRequestError) return res.status(400).json({ code: "invalid_argument" });
+    if (error instanceof Anthropic.APIError) return res.status(502).json({ code: "upstream_error", status: error.status });
+    return res.status(500).json({ code: "internal" });
+  }
+}

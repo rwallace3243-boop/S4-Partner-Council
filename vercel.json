@@ -1,0 +1,3 @@
+{
+  "functions": { "api/council.js": { "maxDuration": 300 } }
+}

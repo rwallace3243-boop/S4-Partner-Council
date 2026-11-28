@@ -5,13 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 </head>
 <body>
-<script>
-/* Standalone web build: outside Claude there is no window.claude. Provide a browser download so the PDF button works; every other Claude service reports as unavailable and the page degrades. */
-if(!window.claude){ const types={pdf:'application/pdf',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',txt:'text/plain'};
-  const downloads={save:async({filename,data})=>{ const ext=String(filename).split('.').pop(); const blob=new Blob([data],{type:types[ext]||'application/octet-stream'});
-    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1500); return {status:'saved'}; }};
-  window.claude={use:async n=> n==='downloads'?downloads:null}; window.__standalone=true; }
-</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/app-shim.js"></script>
 <title>Synergies4 Partner Advisory Council</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1398,7 +1393,7 @@ Return ONLY JSON: {"note": "one sentence starting with 'You said' on how the ans
     ans.note = str(d.note,260) || plain; return Object.assign({}, scn, {rec:Object.assign({}, scn.rec, {headline:str(d.headline,180), steps})});
   }catch(e){ ans.note = plain; return scn; }
 }
-const LIVE_ERR = {not_granted:'Live answers need your OK to use Claude on this page. Press the button again and choose Allow.', rate_limited:'Claude is busy right now. Wait a minute and try again.', unavailable:'Live answers only work when this page is opened inside Claude. Restore the sample question to run the scripted session.'};
+const LIVE_ERR = {not_granted:'Live answers need your OK to use Claude on this page. Press the button again and choose Allow.', rate_limited:'Claude is busy right now. Wait a minute and try again.', unavailable:'Sign in at the bottom right to ask your own question. Restore the sample question to run the scripted session.'};
 /* ---------- Turn-taking: show who is talking and who is thinking ---------- */
 let debateT = 0, talker = null;
 function setTalker(id, others){ talker = id; const group = others || SEAT_ORDER;
