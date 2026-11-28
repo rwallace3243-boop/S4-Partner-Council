@@ -393,9 +393,9 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
 @media (prefers-reduced-motion:reduce){.blink{animation:none;outline:3px solid #FFAA00}}
 .pchecked{margin:8px 2px 0;font-size:12.5px;line-height:1.4;color:var(--muted)}
 .pchecked b{color:var(--accent)}
-#proom{border:0;border-radius:14px;padding:0;background:var(--surface);color:var(--ink);width:min(920px,calc(100vw - 20px));max-height:calc(100vh - 20px);font-size:14.5px;line-height:1.45;box-shadow:0 30px 80px rgba(0,20,45,.45)}
-#proom::backdrop{background:rgba(0,20,45,.7)}
-#proom textarea,#proom input,#proom button{font:inherit}
+#proom,#members{border:0;border-radius:14px;padding:0;background:var(--surface);color:var(--ink);width:min(920px,calc(100vw - 20px));max-height:calc(100vh - 20px);font-size:14.5px;line-height:1.45;box-shadow:0 30px 80px rgba(0,20,45,.45)}
+#proom::backdrop,#members::backdrop{background:rgba(0,20,45,.7)}
+#proom textarea,#proom input,#proom button,#members input,#members button{font:inherit}
 .pfhead{display:flex;gap:14px;align-items:center;padding:16px 18px;background:linear-gradient(120deg,#002F5F,#0066CC);color:#fff;border-radius:14px 14px 0 0;position:sticky;top:0;z-index:2}
 .pfhead img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.7);flex:0 0 auto}
 .pfhead .eyebrow{color:rgba(255,255,255,.82)}
@@ -454,6 +454,31 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid va
 .pftag{font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 9px;background:var(--sunk);color:var(--ink);text-align:center}
 .pftag.blind{background:#FFE9C7;color:#5A3A00}.pftag.strength{background:#D9F2E3;color:#0C4A2A}
 .pfh3{margin:18px 0 8px;font-size:16px}
+.pfdoor.mb{background:var(--accent)}
+:root[data-theme="dark"] .pfdoor.mb{color:#04101F}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pfdoor.mb{color:#04101F}}
+.mbgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#members label{display:block;font-weight:700;font-size:13px}
+#members input{width:100%;margin-top:4px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--surface);color:var(--ink);font-weight:400}
+.mbtabs{display:flex;gap:6px;margin:16px 0 10px;border-bottom:1px solid var(--line)}
+.mbtabs button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 10px;font-weight:700;color:var(--muted);cursor:pointer}
+.mbtabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.mbq{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--surface)}
+.mbq summary{cursor:pointer;padding:12px 14px;display:grid;gap:4px;list-style:none}
+.mbq summary::-webkit-details-marker{display:none}
+.mbq[open] summary{border-bottom:1px solid var(--line)}
+.mbqq{font-weight:700;font-size:15.5px}
+.mbmeta{font-size:12px;color:var(--muted)}.mbok{color:#0B6B3A}
+.mbrec{font-size:14px}.mbrec i{font-style:normal;font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-right:6px}
+.mbbody{padding:6px 14px 14px}
+.mbbody h4{margin:14px 0 4px;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.mbbody p{margin:4px 0}.mbbody ol,.mbbody ul{margin:4px 0;padding-left:20px}
+.mbview{display:flex;gap:10px;align-items:flex-start;background:var(--sunk);border-radius:10px;padding:9px 11px;margin-top:6px}
+.mbview>img{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:0 0 auto}
+.mbview>div{min-width:0;flex:1}
+.mbview .mbnote{flex:1;min-width:160px;margin-top:0 !important}
+.mbadj{background:var(--accent-soft);border-radius:8px;padding:6px 9px}
+@media (max-width:720px){.mbgrid{grid-template-columns:1fr}}
 .pfheat td{padding:7px 6px;vertical-align:middle}
 .pfheat td.yes{font-weight:700}
 .pfheat td.yes.g,.pfpill.g,.pflegend i.g{background:#D3F0DF;color:#0B4A29}
@@ -621,7 +646,7 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
     </div>
     <div class="hint" id="hint">Type or say it, then press Enter. Shift plus Enter starts a new line.</div>
   </form>
-    <div class="topr"><span class="proto">Clickable prototype</span><button type="button" class="pfdoor" id="pfDoor" hidden>Partners Only</button><button type="button" class="build" id="buildBtn" aria-haspopup="dialog" title="Version and build history">Build</button></div>
+    <div class="topr"><span class="proto">Clickable prototype</span><button type="button" class="pfdoor mb" id="mbDoor" hidden>Members</button><button type="button" class="pfdoor" id="pfDoor" hidden>Partners Only</button><button type="button" class="build" id="buildBtn" aria-haspopup="dialog" title="Version and build history">Build</button></div>
   </div>
 
 
@@ -2017,7 +2042,7 @@ function pfDoor(){ const b = document.getElementById('pfDoor'); if(!b) return; c
 function pfRefresh(){ pfDoor(); if(pfDlg.open && PF.view!=='walk' && !(PF.ses && ['ask','review','loading','distill','saving'].includes(PF.ses.stage))) pfRender(); }
 (function(){ let n = 0; const iv = setInterval(async ()=>{ if(K.db && K.me){ clearInterval(iv); try{ PF.owner = !!(K.user && await K.user.isOwner()); }catch(e){}
     if(!K.me.id || !(PF.owner || K.canWrite===true)) { pfDoor(); return; }
-    try{ pfCol().limit(800).onSnapshot(snap=>{ PF.docs = snap.docs.map(d=>Object.assign({id:d.id}, d.data()||{})); PF.ready = true; PF.err = ''; pfRefresh(); }, ()=>{ PF.err = 'The partner room is not available in this view.'; pfRefresh(); }); }catch(e){}
+    try{ pfCol().limit(800).onSnapshot(snap=>{ PF.docs = snap.docs.map(d=>Object.assign({id:d.id}, d.data()||{})); PF.ready = true; PF.err = ''; pfRefresh(); mbDoor(); }, ()=>{ PF.err = 'The partner room is not available in this view.'; pfRefresh(); }); }catch(e){}
     hWatch(); pfDoor(); } else if(++n > 60) clearInterval(iv); }, 500); })();
 document.addEventListener('click', e=>{ if(e.target.closest('#pfDoor')){ PF.view = 'room'; PF.ses = null; pfRender(); if(!pfDlg.open) pfDlg.showModal(); } });
 
@@ -2192,11 +2217,11 @@ function pfMicToggle(){ const mic = document.getElementById('pfMic'), ta = docum
 const HIST = {docs:[], ready:false, reqN:null};
 function hLog(type, data){ if(!K.db || K.canWrite===false || !(K.me && K.me.id)) return; try{ const p = K.db.collection('history').add(Object.assign({type, ts:Date.now(), byId:K.me.id, by:pfMe()||'', build:BUILDS[0].n}, data||{})); if(p && p.catch) p.catch(()=>{}); }catch(e){} }
 function hSession(){ try{ const scn = SCN, r = scn && scn.rec; if(!r) return; const c = (s,n) => String(s ?? '').replace(/\s+/g,' ').trim().slice(0,n);
-  hLog('session', {question:c(curQ,600), specifics:c(curCtx,600), role:c(($('#roleSel')||{}).value,40), sample:scn===SAMPLE, answer:lastAns ? c(lastAns.note,600) : '',
+  const rec = {question:c(curQ,600), specifics:c(curCtx,600), role:c(($('#roleSel')||{}).value,40), sample:scn===SAMPLE, answer:lastAns ? c(lastAns.note,600) : '',
     headline:c(r.headline,300), steps:(r.steps||[]).slice(0,8).map(x=>c(x,400)), agree:c(r.agree,500), open:(r.open||[]).slice(0,6).map(x=>c(x,300)),
-    tensions:(scn.tensions||[]).slice(0,4).map(t=>({a:t.a, b:t.b, res:c(t.res,400)})), views:(scn.views||[]).slice(0,8).map(v=>({id:v.id, say:c(v.say,500)}))}); }catch(e){} }
+    tensions:(scn.tensions||[]).slice(0,4).map(t=>({a:t.a, b:t.b, res:c(t.res,400)})), views:(scn.views||[]).slice(0,8).map(v=>({id:v.id, say:c(v.say,500)}))}; hLog('session', rec); mbSaveSession(rec); }catch(e){} }
 function hWatch(){ try{ K.db.collection('history').limit(600).onSnapshot(snap=>{ HIST.docs = snap.docs.map(d=>Object.assign({id:d.id}, d.data()||{})).sort((a,b)=>(b.ts||0)-(a.ts||0)); HIST.ready = true; if(pfDlg.open && PF.view==='records') pfRender(); }, ()=>{}); }catch(e){} }
-const H_EV = {seat_claimed:'asked for a seat', seat_confirmed:'seat confirmed', request:'requested feedback', request_closed:'closed a feedback request', gift:'gave feedback', gift_read:'read their feedback', share:'changed what is shared', reply:'replied to feedback', pdf:'downloaded a feedback PDF', walk:'walked through their feedback with Luma', action:'updated an action', trend:'ran a trend scan', export:'exported the records'};
+const H_EV = {seat_claimed:'asked for a seat', seat_confirmed:'seat confirmed', request:'requested feedback', request_closed:'closed a feedback request', gift:'gave feedback', gift_read:'read their feedback', share:'changed what is shared', reply:'replied to feedback', pdf:'downloaded a feedback PDF', walk:'walked through their feedback with Luma', member_joined:'signed up as a member', twin_approved:'approved their twin on a member question', twin_adjusted:'adjusted their twin on a member question', action:'updated an action', trend:'ran a trend scan', export:'exported the records'};
 function hLine(h){ const who = h.by ? pfFirst(h.by) : 'A signed-in viewer';
   if(h.type==='session') return `<b>Council session</b> · “${esc(String(h.question||'').slice(0,140))}”<br><span>Recommendation: ${esc(h.headline||'')}${h.sample?' (prepared sample)':''}</span>`;
   return `<b>${esc(who)}</b> ${esc(H_EV[h.ev] || h.ev || 'event')}${h.to ? ' · about '+esc(pfFirst(h.to)||h.to) : ''}${h.note ? ' · '+esc(h.note) : ''}`; }
@@ -2211,6 +2236,7 @@ function pfRecordsHTML(){ const day = t => t ? kDate(t) : 'nothing yet', last = 
     ['Agree and Not quite votes', 'Each vote on a debate or a recommendation, with the question and any comment', V.votes.length, last(V.votes)],
     ['Guests and SMEs', 'Guest profiles, pictures and whether they are seated', GUEST.remote.length, last(GUEST.remote)],
     ['Trending questions', 'The latest trend scan for each role', Object.keys(TR.byRole).length, last(Object.values(TR.byRole))],
+    ['Member questions', 'Each member question with the debate, the recommendation and each partner\'s approval or adjustment', MB.docs.length, last(MB.docs)],
     ['Engagement requests', 'Scope requests visitors send to the partners', HIST.reqN==null ? '…' : HIST.reqN, 0]];
   return pfHead('Records', 'Everything below is saved in the page\'s database with its date. Nothing is kept only in the browser.') + `<div class="pfbody">
   <div class="pfrow"><button type="button" class="pfbtn ghost" data-go="room">Back to the room</button>${CAP.dl ? '<button type="button" class="pfbtn" id="pfExport">Download all records</button>' : ''}<span id="pfExpMsg" class="pfmsg" role="status"></span></div>
@@ -2221,7 +2247,7 @@ function pfRecordsHTML(){ const day = t => t ? kDate(t) : 'nothing yet', last = 
   <p class="pffine">Sessions are saved when a partner or the page owner runs them. A view-only visitor cannot write to the database, so their sessions are not saved yet. That needs the member version. The download leaves out the content of feedback that was not given to you or by you.</p></div>`; }
 async function pfExport(){ const m = document.getElementById('pfExpMsg'), me = pfMe(); if(!CAP.dl) return; m.textContent = 'Preparing…';
   const out = {exported:new Date().toISOString(), build:BUILDS[0].n, history:HIST.docs, knowledge:K.notes.filter(n=>n.cat!=='peer' || n.partner===me || n.from===me), votes:V.votes,
-    guests:GUEST.remote.map(x=>{ const o = Object.assign({}, x); delete o.face; delete o.facetex; return o; }), trending:TR.byRole,
+    member_questions:MB.docs, guests:GUEST.remote.map(x=>{ const o = Object.assign({}, x); delete o.face; delete o.facetex; return o; }), trending:TR.byRole,
     partner_room:PF.docs.map(d=> d.kind!=='gift' || d.to===me || d.from===me ? d : {id:d.id, kind:'gift', to:d.to, from:d.from, ts:d.ts, content:'private to the receiver'})};
   try{ await CAP.dl.save({filename:'synergies4-council-records-'+new Date().toISOString().slice(0,10)+'.json', data:JSON.stringify(out, null, 1)}); m.textContent = 'Saved.'; hLog('event', {ev:'export'}); }
   catch(e){ m.textContent = e && e.code==='declined' ? 'Download cancelled.' : 'Could not save the file here.'; } }
@@ -2329,6 +2355,57 @@ async function pfGiftDownload(id, msgEl){ const g = PF.docs.find(d=>d.id===id), 
   catch(e){ say(e && e.code==='declined' ? 'Download cancelled.' : 'Could not save the file here.'); } }
 pfDlg.addEventListener('click', e=>{ const b = e.target.closest('[data-pdf]'); if(b){ pfGiftDownload(b.dataset.pdf, b.parentElement.querySelector('.pfmsg')); return; }
   if(e.target.closest('#pfExport')) pfExport(); });
+
+/* ---------- Members: sign up, ask the council, see your own history and every member question. Partners review their twin's answer. ----------
+   Storage: `members/<viewer id>` (each member writes their own; only the owner and Editors read them all) and `mq` (one doc per member question). */
+const MB = {me:null, loaded:false, docs:[], ready:false, tab:'all'};
+const mbDlg = document.createElement('dialog'); mbDlg.id = 'members'; mbDlg.className = 'pfdlg'; mbDlg.setAttribute('aria-labelledby','mbH'); document.body.appendChild(mbDlg);
+mbDlg.addEventListener('click', e=>{ if(e.target===mbDlg || e.target.closest('.px')) mbDlg.close(); });
+const mbUid = () => (K.me && K.me.id) || '';
+const mbName = id => PARTNERS[id] ? PARTNERS[id].name.split(' ')[0] : 'Guest';
+const mbToReview = () => { const me = pfMe(); return me ? MB.docs.filter(q=>(q.views||[]).some(v=>v.id===me) && !(q.reviews && q.reviews[me])).length : 0; };
+function mbDoor(){ const b = document.getElementById('mbDoor'); if(!b) return; b.hidden = !(K.db && mbUid()); const n = mbToReview(); b.classList.toggle('blink', n>0); b.textContent = n ? `Members · ${n} to review` : 'Members'; }
+function mbRefresh(){ mbDoor(); if(mbDlg.open && !mbDlg.querySelector('textarea:focus, input:focus')) mbRender(); }
+(function(){ let n = 0; const iv = setInterval(async ()=>{ if(K.db && K.me){ clearInterval(iv); if(!mbUid()){ return; }
+    try{ const d = await K.db.doc('members/'+mbUid()).get(); const v = d && d.exists!==false && d.data ? d.data() : null; if(v && v.name) MB.me = v; }catch(e){} MB.loaded = true;
+    try{ K.db.collection('mq').limit(400).onSnapshot(snap=>{ MB.docs = snap.docs.map(d=>Object.assign({id:d.id}, d.data()||{})).filter(q=>typeof q.question==='string').sort((a,b)=>(b.ts||0)-(a.ts||0)); MB.ready = true; mbRefresh(); }, ()=>{ MB.ready = true; mbRefresh(); }); }catch(e){}
+    mbDoor(); } else if(++n > 60) clearInterval(iv); }, 500); })();
+document.addEventListener('click', e=>{ if(e.target.closest('#mbDoor')){ MB.tab = MB.me && MB.docs.some(q=>q.uid===mbUid()) ? 'mine' : 'all'; if(mbToReview()) MB.tab = 'all'; mbRender(); if(!mbDlg.open) mbDlg.showModal(); } });
+function mbQHTML(q){ const me = pfMe(), mine = q.uid===mbUid(), rv = q.reviews || {}, checked = Object.keys(rv).filter(id=>PARTNERS[id]);
+  return `<details class="mbq" data-q="${esc(q.id)}"><summary><span class="mbqq">“${esc(q.question)}”</span><span class="mbmeta">${esc(kDate(q.ts))} · asked by ${mine ? 'you' : q.role ? 'a member · '+esc(q.role) : 'a member'}${checked.length ? ` · <b class="mbok">✓ partner-checked by ${esc(checked.map(mbName).join(', '))}</b>` : ' · twin answer, not yet partner-checked'}</span>
+    <span class="mbrec"><i>Recommendation</i> ${esc(q.headline||'')}</span></summary>
+    <div class="mbbody">${q.answer ? `<p class="pffine">The partners asked a question back. The answer given: ${esc(q.answer)}</p>` : ''}
+    ${(q.steps||[]).length ? `<h4>Recommended steps</h4><ol>${q.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>` : ''}
+    ${(q.tensions||[]).length ? `<h4>What the council debated</h4>${q.tensions.map(t=>`<p><b>${esc(mbName(t.a))} and ${esc(mbName(t.b))}</b><br>${esc(t.res)}</p>`).join('')}` : ''}
+    ${q.agree ? `<h4>What the whole table agrees on</h4><p>${esc(q.agree)}</p>` : ''}
+    ${(q.open||[]).length ? `<h4>Open questions</h4><ul>${q.open.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>` : ''}
+    <h4>Where each twin landed</h4>${(q.views||[]).map(v=>{ const r = rv[v.id];
+      return `<div class="mbview"><img src="${FACES[v.id]||FACES.luma}" alt=""><div><b>${esc(PARTNERS[v.id] ? PARTNERS[v.id].name : 'Guest')}</b>${r ? ` <i class="pfagree">${r.ok ? '✓ approved by '+esc(mbName(v.id)) : 'adjusted by '+esc(mbName(v.id))} · ${esc(kDate(r.ts))}</i>` : ''}<p>${esc(v.say)}</p>${r && r.note ? `<p class="mbadj"><b>${esc(mbName(v.id))} adds:</b> ${esc(r.note)}</p>` : ''}
+        ${me && me===v.id && !r ? `<div class="pfrow"><button type="button" class="pfbtn" data-mbok="${esc(q.id)}">Approve my twin's view</button><input class="mbnote" maxlength="500" placeholder="Or adjust it: what would you really say?" aria-label="Adjust your twin's view"><button type="button" class="pfbtn ghost" data-mbadj="${esc(q.id)}">Save adjustment</button></div>` : ''}</div></div>`; }).join('')}
+    </div></details>`; }
+function mbRender(){ const signed = !!MB.me, can = K.canWrite!==false, mine = MB.docs.filter(q=>q.uid===mbUid()), list = MB.tab==='mine' ? mine : MB.docs, rev = mbToReview();
+  mbDlg.innerHTML = `<div class="pfwrap"><div class="pfhead"><img src="${FACES.luma}" alt=""><div><div class="eyebrow">Synergies4 Partner &amp; SME Advisory Council</div><h2 id="mbH">${signed ? 'Welcome back, '+esc(MB.me.name.split(' ')[0])+'.' : 'Members'}</h2><p>Ask the council your own questions, and learn from what other members asked.</p></div><button type="button" class="px" aria-label="Close">×</button></div><div class="pfbody">
+  ${rev ? `<p class="pfnote"><b>${rev} member question${rev>1?'s':''} waiting for your review.</b> Open one and approve or adjust your twin's view.</p>` : ''}
+  ${!signed ? (can ? `<form id="mbJoin" class="mbjoin"><h3 class="pfh3">Become a member</h3><div class="mbgrid"><label>Your name<input id="mbN" maxlength="80" required autocomplete="name"></label><label>Organization<input id="mbO" maxlength="100" autocomplete="organization"></label><label>Your role or title<input id="mbR" maxlength="80" required placeholder="For example: PMO Director"></label></div>
+      <div class="pfrow"><button type="submit" class="pfbtn">Sign up</button><span id="mbMsg" class="pfmsg" role="status"></span></div><p class="pffine">Your questions and the council's answers are shared with other members, shown with your role only, never your name.</p></form>`
+     : `<p class="pfnote">You can read member questions. To sign up and ask your own, ask Synergies4 for member access to this page.</p>`)
+   : `<div class="pfrow"><button type="button" class="pfbtn" id="mbAsk">Ask the council a question</button><span class="pfmsg">${esc(MB.me.role||'')}${MB.me.org ? ' · '+esc(MB.me.org) : ''} · member since ${esc(kDate(MB.me.ts))}</span></div>`}
+  <div class="mbtabs" role="tablist">${signed ? `<button type="button" role="tab" aria-selected="${MB.tab==='mine'}" data-mbtab="mine">My questions (${mine.length})</button>` : ''}<button type="button" role="tab" aria-selected="${MB.tab!=='mine'}" data-mbtab="all">All member questions (${MB.docs.length})</button></div>
+  ${list.length ? list.slice(0,80).map(mbQHTML).join('') : `<p class="kempty">${!MB.ready ? 'Loading…' : MB.tab==='mine' ? 'You have not asked a question yet. Press "Ask the council a question".' : 'No member questions yet. The first one starts the history.'}</p>`}
+  </div></div>`; }
+mbDlg.addEventListener('submit', async e=>{ if(e.target.id!=='mbJoin') return; e.preventDefault(); const m = document.getElementById('mbMsg'), v = id => document.getElementById(id).value.replace(/\s+/g,' ').trim();
+  const me = {name:v('mbN').slice(0,80), org:v('mbO').slice(0,100), role:v('mbR').slice(0,80), ts:Date.now()}; if(!me.name || !me.role) return; m.textContent = 'Signing you up…';
+  try{ await K.db.doc('members/'+mbUid()).set(me); MB.me = me; MB.tab = 'mine'; hLog('event', {ev:'member_joined', note:me.role}); mbRender(); }catch(err){ m.textContent = 'Could not sign you up here. Your access to this page may be view-only.'; } });
+mbDlg.addEventListener('click', async e=>{ const t = e.target; let b;
+  if((b = t.closest('[data-mbtab]'))){ MB.tab = b.dataset.mbtab; mbRender(); return; }
+  if(t.closest('#mbAsk')){ mbDlg.close(); try{ rollAsk(false); }catch(err){} const q = document.getElementById('q'); if(q){ q.value = ''; q.focus(); q.scrollIntoView({block:'center'}); } return; }
+  if((b = t.closest('[data-mbok],[data-mbadj]'))){ const me = pfMe(), id = b.dataset.mbok || b.dataset.mbadj, q = MB.docs.find(x=>x.id===id); if(!me || !q) return; const adj = !!b.dataset.mbadj, note = adj ? b.parentElement.querySelector('.mbnote').value.replace(/\s+/g,' ').trim().slice(0,500) : '';
+    if(adj && !note){ b.parentElement.querySelector('.mbnote').focus(); return; } b.disabled = true; const ts = Date.now();
+    try{ await K.db.collection('mq').doc(id).update({reviews:Object.assign({}, q.reviews||{}, {[me]:{ok:!adj, note, ts}})}); hLog('event', {ev:adj?'twin_adjusted':'twin_approved', note:String(q.question).slice(0,80)});
+      const mine = (q.views||[]).find(v=>v.id===me);
+      await K.db.collection('knowledge').add({partner:me, cat:adj?'fix':'pos', text:(adj ? `On the member question "${String(q.question).slice(0,200)}" my twin said: "${mine ? mine.say.slice(0,300) : ''}" What I would really say: ${note}` : `On the member question "${String(q.question).slice(0,200)}" my twin said: "${mine ? mine.say.slice(0,400) : ''}" I approve this as my position.`).slice(0,1200), byName:'', byId:mbUid(), ts, status:'active', question:String(q.question).slice(0,300)}); }
+    catch(err){ b.disabled = false; } return; } });
+function mbSaveSession(rec){ if(!MB.me || !K.db || rec.sample) return; try{ const p = K.db.collection('mq').add(Object.assign({}, rec, {uid:mbUid(), role:MB.me.role||'', ts:Date.now(), reviews:{}})); if(p && p.catch) p.catch(()=>{}); }catch(e){} }
 
 /* ---------- Special guests: upload a profile and picture, seat them at the table ---------- */
 const GUEST = {remote:[], local:[], slots:[null,null], dirty:false, ids:['guest1','guest2']};
@@ -2456,7 +2533,8 @@ $('#invForm').addEventListener('submit', async e=>{ e.preventDefault(); const ms
 $('#inviteTile').addEventListener('click',()=>{ renderBench(); $('#gMsg').textContent=''; invite.showModal(); });
 /* ---------- Build history ---------- */
 const BUILDS = [
-  {n:26, d:'28 Nov 2026', t:'Feedback PDF, Luma walk-through and a full history store', c:['Each feedback gift downloads as a single-page, dated Synergies4 PDF, for the giver and the receiver','Every council session a partner runs is now saved: question, answers, each twin\'s view, the debate and the recommendation','Every partner-room event is saved with its date','Coach Luma walks each partner through a gift: agree or not, how it lands, and optional actions. The answers are saved with the gift','The who-gave-to-whom grid shows a big check mark and days since the last feedback, turning green, yellow, then red','New Records view in the Partners Only room shows what is stored and downloads it all']},
+  {n:27, d:'28 Nov 2026', t:'Members: sign up, ask, and see the history', c:['New Members button. Sign up with your name, organization and role','My questions shows each question you asked with the debate and the recommendation','All member questions shows what every member asked, by role, never by name','Partners see member questions waiting for review and approve or adjust their own twin\'s view. Members see the partner-checked mark']},
+{n:26, d:'28 Nov 2026', t:'Feedback PDF, Luma walk-through and a full history store', c:['Each feedback gift downloads as a single-page, dated Synergies4 PDF, for the giver and the receiver','Every council session a partner runs is now saved: question, answers, each twin\'s view, the debate and the recommendation','Every partner-room event is saved with its date','Coach Luma walks each partner through a gift: agree or not, how it lands, and optional actions. The answers are saved with the gift','The who-gave-to-whom grid shows a big check mark and days since the last feedback, turning green, yellow, then red','New Records view in the Partners Only room shows what is stored and downloads it all']},
 {n:25, d:'28 Nov 2026', t:'Request email is pre-addressed', c:['The feedback-request email now opens already addressed to the other four partners']},
 {n:24, d:'28 Nov 2026', t:'Partners Only: feedback is a gift', c:['A Partners Only room for the five partners. Coach Luma interviews one partner about another for about five minutes','Each gift is dated and tunes that partner\'s twin right away. Blind spots stay private to the partners','Request feedback with a blinking nudge and a ready-made email. The receiver chooses what to share, and can reply','Everyone can see who has given feedback to whom, never what was said','Visitors see a short note that the twins are partner-checked']},
 {n:23, d:'28 Nov 2026', t:'Remove a guest or SME', c:['Each guest card now has a Remove button, and the guest profile has Remove for good. Press twice to confirm','Excuse still keeps a guest on the bench for later']},
