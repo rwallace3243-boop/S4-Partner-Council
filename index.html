@@ -1751,7 +1751,7 @@ function onePagerHTML(){ const scn = SCN, r = scn.rec, ans = lastAns, hasGuest =
    <textarea id="opText" maxlength="4000" placeholder="What is right, what is wrong, what is missing, and what you would tell this person instead."></textarea>
    <div class="krow"><button class="btn ghost" type="submit" id="opSave">Save feedback</button><span id="opMsg" role="status"></span></div></form>`
    : `<p class="kempty">${K.db ? 'Saving feedback needs Contributor access to this page.' : 'Open the page signed in to Claude to save feedback.'}</p>`}</div>
-  <div class="opfoot"><button class="btn" type="button" id="opDl" ${CAP.dl?'':'hidden'}>Download branded PDF</button><button class="btn ghost" type="button" id="opCopy">Copy as text</button><span id="opDlMsg" role="status"></span></div>
+  <div class="opfoot"><button class="btn" type="button" id="opDl" ${CAP.dl?'':'hidden'}>Download PDF</button><button class="btn ghost" type="button" id="opCopy">Copy as text</button><span id="opDlMsg" role="status"></span></div>
   </div></div>`; }
 function openOnePager(){ if(!SCN || !SCN.rec) return; opDlg.innerHTML = onePagerHTML(); if(!opDlg.open) opDlg.showModal(); opDlg.scrollTop = 0; }
 function opOpenBtn(){ return `<div class="oprow"><button class="btn" type="button" id="opOpen">Open the one-pager</button><span>One page to validate, comment on and download.</span></div>`; }
