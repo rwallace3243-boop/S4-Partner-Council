@@ -1357,14 +1357,14 @@ function askUser(question){
     if(fast) return res(null);
     $('#sq').innerHTML = ''; $('#sq').insertAdjacentHTML('beforeend', `<div class="result" id="qbox"><b>The partners have a question for you:</b> ${esc(question.text)}
       <div class="row" role="group" aria-label="Your answer">${question.options.map((o,i)=>`<button class="pill ans" type="button" data-k="${i}">${esc(o.label)}</button>`).join('')}<button class="pill ans" type="button" data-k="">Skip</button></div>
-      <form class="own" id="ownForm"><label for="ownText">Or answer in your own words</label><div class="ownrow"><input id="ownText" maxlength="500" autocomplete="off" placeholder="Type your answer${CAP.dict?', or press Speak':''}">${CAP.dict?'<button type="button" class="pill mic" id="ownMic" aria-pressed="false">Speak</button>':''}<button type="submit" class="pill send">Send</button></div><div class="ownmsg" id="ownMsg" role="status"></div></form></div>`);
+      <form class="own" id="ownForm"><label for="ansText">Or answer in your own words</label><div class="ownrow"><input id="ansText" maxlength="500" autocomplete="off" placeholder="Type your answer${CAP.dict?', or press Speak':''}">${CAP.dict?'<button type="button" class="pill mic" id="ownMic" aria-pressed="false">Speak</button>':''}<button type="submit" class="pill send">Send</button></div><div class="ownmsg" id="ownMsg" role="status"></div></form></div>`);
     const box = $('#qbox'); if(!wideMQ.matches) box.scrollIntoView({behavior:reduce?'auto':'smooth', block:'nearest'});
     let offs = [], listening = false, base = '';
     const stopMic = ()=>{ if(listening && CAP.dict){ try{ CAP.dict.stop().catch(()=>{}); }catch(e){} } offs.forEach(f=>{ try{ f(); }catch(e){} }); offs=[]; listening=false; };
     const finish = o=>{ stopMic(); box.innerHTML = `<b>The partners asked:</b> ${esc(question.text)}<br><b>You answered:</b> ${o ? esc(o.label) : 'Skipped'}`; skipHook = null; res(o); };
     const pick = k=>finish(k==='' ? null : question.options[+k]);
     box.addEventListener('click', e=>{ const b = e.target.closest('.ans'); if(b) return pick(b.dataset.k);
-      if(e.target.closest('#ownMic') && CAP.dict){ const mic=$('#ownMic'), inp=$('#ownText'), msg=$('#ownMsg');
+      if(e.target.closest('#ownMic') && CAP.dict){ const mic=$('#ownMic'), inp=$('#ansText'), msg=$('#ownMsg');
         if(listening){ stopMic(); mic.setAttribute('aria-pressed','false'); mic.textContent='Speak'; return; }
         base = inp.value.trim(); listening = true; mic.setAttribute('aria-pressed','true'); mic.textContent='Listening… press to stop'; msg.textContent='';
         try{ offs.push(CAP.dict.onPartial(({text})=>{ inp.value = (base+' '+text).trim(); }));
@@ -1373,7 +1373,7 @@ function askUser(question){
             if(reason==='not_granted'||reason==='unavailable'){ mic.hidden=true; msg.textContent='Speaking is not available here. Please type your answer.'; } } }));
           CAP.dict.start().catch(err=>{ listening=false; mic.setAttribute('aria-pressed','false'); mic.textContent='Speak'; if(err && err.code==='not_granted'){ mic.hidden=true; msg.textContent='Speaking is switched off. Please type your answer.'; } });
         }catch(err){ listening=false; mic.hidden=true; } } });
-    box.addEventListener('submit', e=>{ e.preventDefault(); const t = $('#ownText').value.replace(/\s+/g,' ').trim(); if(!t){ $('#ownText').focus(); return; }
+    box.addEventListener('submit', e=>{ e.preventDefault(); const t = $('#ansText').value.replace(/\s+/g,' ').trim(); if(!t){ $('#ansText').focus(); return; }
       finish({label:t, custom:true, note:`You said: ${t}`}); });
     skipHook = ()=>pick('');
   });
@@ -2406,15 +2406,15 @@ function mbQHTML(q){ const me = pfMe(), mine = q.uid===mbUid(), rv = q.reviews |
 function mbRender(){ const signed = !!MB.me, can = K.canWrite!==false, mine = MB.docs.filter(q=>q.uid===mbUid()), list = MB.tab==='mine' ? mine : MB.docs, rev = mbToReview();
   mbDlg.innerHTML = `<div class="pfwrap"><div class="pfhead"><img src="${FACES.luma}" alt=""><div><div class="eyebrow">Synergies4 Partner &amp; SME Advisory Council</div><h2 id="mbH">${signed ? 'Welcome back, '+esc(MB.me.name.split(' ')[0])+'.' : 'Members'}</h2><p>Ask the council your own questions, and learn from what other members asked.</p></div><button type="button" class="px" aria-label="Close">×</button></div><div class="pfbody">
   ${rev ? `<p class="pfnote"><b>${rev} member question${rev>1?'s':''} waiting for your review.</b> Open one and approve or adjust your twin's view.</p>` : ''}
-  ${!signed ? (can ? `<form id="mbJoin" class="mbjoin"><h3 class="pfh3">Become a member</h3><div class="mbgrid"><label>Your name<input id="mbN" maxlength="80" required autocomplete="name"></label><label>Organization<input id="mbO" maxlength="100" autocomplete="organization"></label><label>Your role or title<input id="mbR" maxlength="80" required placeholder="For example: PMO Director"></label></div>
-      <div class="pfrow"><button type="submit" class="pfbtn">Sign up</button><span id="mbMsg" class="pfmsg" role="status"></span></div><p class="pffine">Your questions and the council's answers are shared with other members, shown with your role only, never your name.</p></form>`
+  ${!signed ? (can ? `<form id="mbJoin" class="mbjoin"><h3 class="pfh3">Become a member</h3><div class="mbgrid"><label>Your name<input id="mbN" maxlength="80" required autocomplete="name"></label><label>Organization<input id="mbO" maxlength="100" autocomplete="organization"></label><label>Your role or title<input id="mbR" maxlength="80" required placeholder="For example: PMO Director"></label><label>Email (required)<input id="mbE" type="email" maxlength="120" required autocomplete="email" placeholder="you@company.com" value="${esc(window.__s4email||'')}"${window.__s4email ? ' readonly' : ''}></label><label>Cell phone (optional)<input id="mbP" type="tel" maxlength="24" autocomplete="tel" placeholder="For a text code"></label></div>
+      <div class="pfrow"><button type="submit" class="pfbtn">Sign up</button><span id="mbMsg" class="pfmsg" role="status"></span></div><p class="pffine">Your questions and the council's answers are shared with other members, shown with your role only, never your name or email. ${window.__standalone ? 'Your email was verified when you signed in.' : 'On the member website your email is verified with a 6-digit code and you choose a password before you can ask a question.'}</p></form>`
      : `<p class="pfnote">You can read member questions. To sign up and ask your own, ask Synergies4 for member access to this page.</p>`)
    : `<div class="pfrow"><button type="button" class="pfbtn" id="mbAsk">Ask the council a question</button><span class="pfmsg">${esc(MB.me.role||'')}${MB.me.org ? ' · '+esc(MB.me.org) : ''} · member since ${esc(kDate(MB.me.ts))}</span></div>`}
   <div class="mbtabs" role="tablist">${signed ? `<button type="button" role="tab" aria-selected="${MB.tab==='mine'}" data-mbtab="mine">My questions (${mine.length})</button>` : ''}<button type="button" role="tab" aria-selected="${MB.tab!=='mine'}" data-mbtab="all">All member questions (${MB.docs.length})</button></div>
   ${list.length ? list.slice(0,80).map(mbQHTML).join('') : `<p class="kempty">${!MB.ready ? 'Loading…' : MB.tab==='mine' ? 'You have not asked a question yet. Press "Ask the council a question".' : 'No member questions yet. The first one starts the history.'}</p>`}
   </div></div>`; }
 mbDlg.addEventListener('submit', async e=>{ if(e.target.id!=='mbJoin') return; e.preventDefault(); const m = document.getElementById('mbMsg'), v = id => document.getElementById(id).value.replace(/\s+/g,' ').trim();
-  const me = {name:v('mbN').slice(0,80), org:v('mbO').slice(0,100), role:v('mbR').slice(0,80), ts:Date.now()}; if(!me.name || !me.role) return; m.textContent = 'Signing you up…';
+  const me = {name:v('mbN').slice(0,80), org:v('mbO').slice(0,100), role:v('mbR').slice(0,80), email:v('mbE').toLowerCase().slice(0,120), phone:v('mbP').replace(/[^\d+]/g,'').slice(0,20), verified:!!window.__s4email, ts:Date.now()}; if(!me.name || !me.role) return; if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(me.email)){ m.textContent = 'Please enter a working email address.'; return; } m.textContent = 'Signing you up…';
   try{ await K.db.doc('members/'+mbUid()).set(me); MB.me = me; MB.tab = 'mine'; hLog('event', {ev:'member_joined', note:me.role}); mbRender(); }catch(err){ m.textContent = 'Could not sign you up here. Your access to this page may be view-only.'; } });
 mbDlg.addEventListener('click', async e=>{ const t = e.target; let b;
   if((b = t.closest('[data-mbtab]'))){ MB.tab = b.dataset.mbtab; mbRender(); return; }
@@ -2628,6 +2628,7 @@ $('#invForm').addEventListener('submit', async e=>{ e.preventDefault(); const ms
 $('#inviteTile').addEventListener('click',()=>{ renderBench(); $('#gMsg').textContent=''; invite.showModal(); });
 /* ---------- Build history ---------- */
 const BUILDS = [
+  {n:31, d:'28 Nov 2026', t:'Send button fixed, member sign-up requires an email', c:['Fixed: the Send button on the partners’ question now sends your typed or spoken answer','Signing up as a member now requires an email address, with an optional cell phone','On the member website the email is verified with a 6-digit code and each member chooses a password','A 6-digit text code to a cell phone is built for the member website and switches on once a texting service is connected']},
   {n:30, d:'28 Nov 2026', t:'Trends refresh on every visit, blank question note', c:['The question note now starts empty','Trending questions now refresh by themselves when the page opens, when the role changes and when you come back to the tab','Each trend can carry its source and a link when the scan had live web search','The button now forces a refresh']},
 {n:29, d:'28 Nov 2026', t:'Header tidy', c:['Removed the Clickable prototype label from the top right']},
 {n:28, d:'28 Nov 2026', t:'Council report', c:['New Council report: a reporter-style account of the discussion, the debates and the recommendation, written for members and customers to read','Download it as a Synergies4 PDF or copy the text','Every report is saved in the history, and with the member question it belongs to']},

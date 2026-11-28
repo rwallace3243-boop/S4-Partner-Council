@@ -22,6 +22,9 @@ export default async function handler(req, res) {
   if (!token) return res.status(401).json({ code: "not_signed_in" });
   const { data: auth, error: authError } = await admin.auth.getUser(token);
   if (authError || !auth?.user) return res.status(401).json({ code: "not_signed_in" });
+  // Only people who proved their email (and, if you require it, their cell phone) get council answers.
+  if (!auth.user.email_confirmed_at) return res.status(403).json({ code: "not_verified" });
+  if (process.env.SMS_VERIFY === "required" && !auth.user.phone_confirmed_at) return res.status(403).json({ code: "not_verified" });
   const uid = auth.user.id;
 
   const prompt = typeof req.body?.prompt === "string" ? req.body.prompt : "";

@@ -5,5 +5,7 @@ export default function handler(req, res) {
   res.status(200).json({
     supabaseUrl: process.env.SUPABASE_URL || "",
     supabaseAnonKey: process.env.SUPABASE_ANON_KEY || "",
+    // "off" (default), "optional" or "required": whether members verify a cell phone by text code.
+    smsVerify: ["optional", "required"].includes(process.env.SMS_VERIFY) ? process.env.SMS_VERIFY : "off",
   });
 }

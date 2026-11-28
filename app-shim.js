@@ -5,14 +5,14 @@
   'use strict';
   const ready = (async () => {
     const cfg = await fetch('/api/config').then(r => r.json()).catch(() => ({}));
-    if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.supabase) return { sb: null, session: null, profile: null };
+    if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.supabase) return { sb: null, session: null, profile: null, cfg };
     const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
     const { data } = await sb.auth.getSession();
     const session = data && data.session;
     let profile = null;
     if (session) { const r = await sb.from('profiles').select('email, role').eq('id', session.user.id).maybeSingle(); profile = r.data || { email: session.user.email, role: 'member' }; }
     sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_IN' && !session) location.reload(); if (event === 'SIGNED_OUT') location.reload(); });
-    return { sb, session, profile };
+    return { sb, session, profile, cfg };
   })();
 
   /* ----- storage: a small document store over the `docs` table ----- */
@@ -118,24 +118,104 @@
   }).catch(() => null)); } };
   window.__standalone = true;
 
-  /* ----- sign-in bar ----- */
-  ready.then(({ sb, session, profile }) => {
+  /* ----- sign-in: email + password, email verified by a 6-digit code, optional text code ----- */
+  ready.then(({ sb, session, profile, cfg }) => {
     const partner = !!profile && (profile.role === 'partner' || profile.role === 'owner');
+    const sms = (cfg && cfg.smsVerify) || 'off';
     const css = document.createElement('style');
-    css.textContent = '#s4auth{position:fixed;right:12px;bottom:12px;z-index:50;display:flex;gap:8px;align-items:center;background:#002F5F;color:#fff;border-radius:999px;padding:7px 8px 7px 14px;font:600 13px system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,20,45,.35)}#s4auth button{font:inherit;border:0;border-radius:999px;padding:7px 13px;background:#fff;color:#002F5F;cursor:pointer}#s4auth input{font:inherit;font-weight:400;border:0;border-radius:999px;padding:7px 12px;width:210px;max-width:46vw}' + (partner ? '' : '#pfDoor{display:none !important}');
+    css.textContent = '#s4auth{position:fixed;right:12px;bottom:12px;z-index:50;display:flex;gap:8px;align-items:center;background:#002F5F;color:#fff;border-radius:999px;padding:7px 8px 7px 14px;font:600 13px system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,20,45,.35)}#s4auth button,#s4dlg button{font:600 13px system-ui,sans-serif;border:0;border-radius:999px;padding:8px 14px;background:#fff;color:#002F5F;cursor:pointer}'
+      + '#s4dlg{border:0;border-radius:16px;padding:0;width:min(380px,calc(100vw - 32px));background:#fff;color:#0b2540;font:400 14px system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,20,45,.45)}#s4dlg::backdrop{background:rgba(0,20,45,.55)}#s4dlg form{display:grid;gap:10px;padding:20px}#s4dlg h2{margin:0;font:700 18px system-ui,sans-serif;color:#002F5F}#s4dlg p{margin:0;line-height:1.45}#s4dlg label{display:grid;gap:4px;font-weight:600;font-size:12px}#s4dlg input{font:400 15px system-ui,sans-serif;border:1px solid #9db2c9;border-radius:9px;padding:9px 11px;min-width:0}#s4dlg .s4go{background:#0D96D6;color:#fff;padding:10px 14px}#s4dlg .s4link{background:none;color:#0a6fa3;padding:2px 0;text-align:left;text-decoration:underline;border-radius:0}#s4dlg .s4msg{color:#a3261d;min-height:1.2em;font-size:13px}#s4dlg .s4code{letter-spacing:.35em;font-size:20px;text-align:center}'
+      + (partner ? '' : '#pfDoor{display:none !important}');
     document.head.appendChild(css);
-    const bar = document.createElement('form'); bar.id = 's4auth'; const mount = () => document.body.appendChild(bar); if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
-    const label = (t) => { const s = document.createElement('span'); s.textContent = t; return s; };
-    if (!sb) { bar.appendChild(label('Sign-in is not set up yet')); return; }
+    const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props || {}); n.append(...kids); return n; };
+    const bar = el('div', { id: 's4auth' }); const mount = () => document.body.appendChild(bar); if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+    if (!sb) { bar.append(el('span', { textContent: 'Sign-in is not set up yet' })); return; }
+
+    const dlg = el('dialog', { id: 's4dlg' }); const mountDlg = () => document.body.appendChild(dlg); if (document.body) mountDlg(); else document.addEventListener('DOMContentLoaded', mountDlg);
+    const st = { email: '' };
+    const field = (label, props) => { const input = el('input', props); return { input, node: el('label', null, label, input) }; };
+    const codeField = () => field('6-digit code', { className: 's4code', inputMode: 'numeric', autocomplete: 'one-time-code', maxLength: 6, required: true, pattern: '[0-9]{6}' });
+    const say = (m) => m.message && /rate|seconds|too many/i.test(m.message) ? 'Too many tries. Please wait a minute and try again.' : null;
+    /* Draw one step: title, intro, fields, a main button and small links. `run` returns an error text or nothing. */
+    const step = (title, intro, fields, goText, run, links) => {
+      const msg = el('p', { className: 's4msg', role: 'status' });
+      const go = el('button', { type: 'submit', className: 's4go', textContent: goText });
+      const form = el('form', { noValidate: false }, el('h2', { textContent: title }), el('p', { textContent: intro }), ...fields.map(f => f.node), msg, go,
+        ...(links || []).map(([t, fn]) => el('button', { type: 'button', className: 's4link', textContent: t, onclick: async () => { const r = await fn(); if (typeof r === 'string') msg.textContent = r; } })),
+        el('button', { type: 'button', className: 's4link', textContent: 'Close', onclick: () => dlg.close() }));
+      form.onsubmit = async (e) => { e.preventDefault(); go.disabled = true; msg.textContent = ''; let r; try { r = await run(); } catch (err) { r = 'Something went wrong. Please try again.'; } go.disabled = false; if (typeof r === 'string') msg.textContent = r; };
+      dlg.replaceChildren(form); if (!dlg.open) dlg.showModal(); const first = form.querySelector('input'); if (first) first.focus();
+    };
+    const emailField = () => field('Email', { type: 'email', required: true, autocomplete: 'email', value: st.email, maxLength: 120 });
+    const passField = (label, ac) => field(label, { type: 'password', required: true, minLength: 6, maxLength: 72, autocomplete: ac });
+
+    const signIn = () => { const e = emailField(), p = passField('Password', 'current-password');
+      step('Member sign-in', 'Sign in with your email and password.', [e, p], 'Sign in', async () => {
+        st.email = e.input.value.trim().toLowerCase();
+        const { error } = await sb.auth.signInWithPassword({ email: st.email, password: p.input.value });
+        if (!error) return;                                   // the page reloads itself once signed in
+        if (/not confirmed/i.test(error.message || '')) { await sb.auth.resend({ type: 'signup', email: st.email }); return verify('signup'); }
+        return say(error) || 'That email and password do not match. Try again, or use "Forgot password".';
+      }, [['New here? Create your member login', () => { st.email = e.input.value.trim(); signUp(); }], ['Forgot password', () => { st.email = e.input.value.trim(); forgot(); }]]); };
+
+    const signUp = () => { const e = emailField(), p = passField('Choose a password (6 characters or more)', 'new-password');
+      step('Create your member login', 'We will email you a 6-digit code to confirm the address is yours.', [e, p], 'Email me the code', async () => {
+        st.email = e.input.value.trim().toLowerCase();
+        if (p.input.value.length < 6) return 'Please choose a password with 6 characters or more.';
+        const { data, error } = await sb.auth.signUp({ email: st.email, password: p.input.value });
+        if (error) return say(error) || (/password/i.test(error.message || '') ? 'Please choose a longer password.' : 'Could not create the login. Please check the email address.');
+        if (data && data.session) return;                     // confirmation is off in Supabase: already signed in
+        verify('signup');
+      }, [['I already have a login', signIn]]); };
+
+    /* kind: 'signup' confirms a new address; 'recovery' signs in someone who forgot their password. */
+    const verify = (kind) => { const c = codeField();
+      step('Check your email', 'We sent a 6-digit code to ' + st.email + '. Enter it here. It can take a minute, and may land in spam.', [c], 'Confirm', async () => {
+        const { error } = await sb.auth.verifyOtp({ email: st.email, token: c.input.value.trim(), type: 'email' });
+        if (error) return say(error) || 'That code is not right or has expired. Check it, or send a new one.';
+        if (kind === 'recovery') { try { sessionStorage.setItem('s4newpass', '1'); } catch (err) { /* private window */ } }
+      }, [['Send a new code', async () => { const { error } = kind === 'signup' ? await sb.auth.resend({ type: 'signup', email: st.email }) : await sb.auth.signInWithOtp({ email: st.email, options: { shouldCreateUser: false } }); return error ? (say(error) || 'Could not send a new code yet.') : 'A new code is on its way.'; }]]); };
+
+    const forgot = () => { const e = emailField();
+      step('Forgot password', 'We will email you a 6-digit code. After you enter it you can choose a new password.', [e], 'Email me the code', async () => {
+        st.email = e.input.value.trim().toLowerCase();
+        const { error } = await sb.auth.signInWithOtp({ email: st.email, options: { shouldCreateUser: false } });
+        if (error && say(error)) return say(error);
+        verify('recovery');                                   // same screen whether or not the address has a login
+      }, [['Back to sign-in', signIn]]); };
+
+    const newPass = () => { const p = passField('New password (6 characters or more)', 'new-password');
+      step('Choose a new password', 'You are signed in. Set a new password for next time.', [p], 'Save password', async () => {
+        const { error } = await sb.auth.updateUser({ password: p.input.value });
+        if (error) return say(error) || 'Could not save that password. Try a different one.';
+        try { sessionStorage.removeItem('s4newpass'); } catch (err) { /* private window */ } dlg.close();
+      }); };
+
+    /* Text-message check of a cell phone. Needs a texting service connected in Supabase. */
+    const phoneStep = () => { const ph = field('Cell phone, with country code', { type: 'tel', required: true, autocomplete: 'tel', placeholder: '+1 555 123 4567', maxLength: 24 });
+      step('Verify your cell phone', 'We will text you a 6-digit code.', [ph], 'Text me the code', async () => {
+        let n = ph.input.value.replace(/[^\d+]/g, ''); if (/^\d{10}$/.test(n)) n = '+1' + n; if (!/^\+\d{8,15}$/.test(n)) return 'Please enter the number with its country code, for example +1 555 123 4567.';
+        const { error } = await sb.auth.updateUser({ phone: n });
+        if (error) return say(error) || 'Could not text that number. Please check it.';
+        const c = codeField();
+        step('Enter the text code', 'We texted a 6-digit code to ' + n + '.', [c], 'Confirm', async () => {
+          const r = await sb.auth.verifyOtp({ phone: n, token: c.input.value.trim(), type: 'phone_change' });
+          if (r.error) return say(r.error) || 'That code is not right or has expired.';
+          location.reload();
+        }, [['Use a different number', phoneStep]]);
+      }); };
+
     if (session) {
-      bar.appendChild(label((partner ? 'Partner · ' : 'Member · ') + session.user.email));
-      const out = document.createElement('button'); out.type = 'button'; out.textContent = 'Sign out'; out.onclick = () => sb.auth.signOut(); bar.appendChild(out); return;
+      window.__s4email = session.user.email || '';
+      const phoneOk = !!session.user.phone_confirmed_at;
+      bar.append(el('span', { textContent: (partner ? 'Partner · ' : 'Member · ') + session.user.email + (phoneOk ? ' · cell verified' : '') }));
+      if (sms !== 'off' && !phoneOk) bar.append(el('button', { type: 'button', textContent: 'Verify cell', onclick: phoneStep }));
+      bar.append(el('button', { type: 'button', textContent: 'Sign out', onclick: () => sb.auth.signOut() }));
+      let pending = false; try { pending = sessionStorage.getItem('s4newpass') === '1'; } catch (err) { /* private window */ }
+      const open = () => pending ? newPass() : (sms === 'required' && !phoneOk ? phoneStep() : null);
+      if (document.body) open(); else document.addEventListener('DOMContentLoaded', open);
+      return;
     }
-    const email = document.createElement('input'); email.type = 'email'; email.required = true; email.placeholder = 'Your email'; email.setAttribute('aria-label', 'Your email'); email.autocomplete = 'email';
-    const go = document.createElement('button'); go.type = 'submit'; go.textContent = 'Sign in or sign up';
-    bar.append(label('Members'), email, go);
-    bar.onsubmit = async (e) => { e.preventDefault(); go.disabled = true; go.textContent = 'Sending…';
-      const { error } = await sb.auth.signInWithOtp({ email: email.value.trim(), options: { emailRedirectTo: location.origin + location.pathname } });
-      bar.replaceChildren(label(error ? 'Could not send the link. Please try again later.' : 'Check your email for your sign-in link.')); };
+    bar.append(el('span', { textContent: 'Members' }), el('button', { type: 'button', textContent: 'Sign in', onclick: signIn }), el('button', { type: 'button', textContent: 'Sign up', onclick: signUp }));
   });
 })();
