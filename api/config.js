@@ -7,5 +7,7 @@ export default function handler(req, res) {
     supabaseAnonKey: process.env.SUPABASE_ANON_KEY || "",
     // "off" (default), "optional" or "required": whether members verify a cell phone by text code.
     smsVerify: ["optional", "required"].includes(process.env.SMS_VERIFY) ? process.env.SMS_VERIFY : "off",
+    // true when a natural voice service is connected (see api/speak.js).
+    voice: !!(process.env.GOOGLE_TTS_API_KEY || process.env.ELEVENLABS_API_KEY || process.env.OPENAI_API_KEY),
   });
 }

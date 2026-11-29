@@ -92,22 +92,48 @@
   }
 
   /* ----- voice: the browser's own speech, where it has one ----- */
-  function makeTts() {
-    if (!('speechSynthesis' in window)) return null;
+  /* Coach Luma's voice. With a voice service connected (see api/speak.js) signed-in members hear a natural voice.
+     Otherwise, or if that fails, the browser's own voice is used, picking the most natural one it has. */
+  function makeTts(sb, session, cfg) {
+    const hasBrowser = 'speechSynthesis' in window, natural = !!(cfg && cfg.voice && sb && session);
+    if (!hasBrowser && !natural) return null;
     const subs = new Set(), emit = (state, reason) => subs.forEach(f => f({ state, reason }));
+    let best = null, audio = null, turn = 0;
+    const pick = () => { if (!hasBrowser) return; const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); if (!vs.length) return;
+      const score = v => (/natural|neural/i.test(v.name) ? 50 : 0) + (/online/i.test(v.name) ? 15 : 0) + (/aria|jenny|ava|emma|michelle/i.test(v.name) ? 12 : 0) + (/google us english/i.test(v.name) ? 30 : 0)
+        + (/samantha|allison|ava|zoe|serena/i.test(v.name) ? 20 : 0) + (/premium|enhanced/i.test(v.name) ? 25 : 0) + (/en[-_]US/i.test(v.lang) ? 8 : 0) + (/female|woman/i.test(v.name) ? 3 : 0) - (/david|mark|zira|desktop|espeak|compact/i.test(v.name) ? 20 : 0);
+      best = vs.slice().sort((a, b) => score(b) - score(a))[0]; };
+    if (hasBrowser) { pick(); try { speechSynthesis.addEventListener('voiceschanged', pick); } catch (e) { /* older browsers */ } }
+    const browserSpeak = (text, opts) => new Promise((resolve, reject) => { if (!hasBrowser) return reject(Object.assign(new Error('no voice'), { code: 'unavailable' }));
+      try { speechSynthesis.cancel(); if (!best) pick(); const u = new SpeechSynthesisUtterance(String(text).slice(0, 2000)); if (best) { u.voice = best; u.lang = best.lang; } u.rate = (opts && opts.rate) || 0.98; u.pitch = 1;
+        u.onstart = () => emit('speaking'); u.onend = () => { emit('idle', 'completed'); resolve(); }; u.onerror = () => { emit('idle', 'stopped'); reject(Object.assign(new Error('speech stopped'), { code: 'aborted' })); }; speechSynthesis.speak(u); } catch (e) { reject(e); } });
+    const stopAll = () => { turn++; try { if (hasBrowser) speechSynthesis.cancel(); } catch (e) {} if (audio) { try { audio.pause(); } catch (e) {} if (audio._done) audio._done('stopped'); audio = null; } };
+    let naturalOk = natural;
+    const naturalSpeak = async (text, opts) => { const my = ++turn;
+      const { data } = await sb.auth.getSession(); const token = data && data.session && data.session.access_token; if (!token) throw new Error('no session');
+      const res = await fetch('/api/speak', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ text: String(text).slice(0, 1500) }) });
+      if (!res.ok) { if (res.status === 503 || res.status === 401) naturalOk = false; throw new Error('voice ' + res.status); }
+      const url = URL.createObjectURL(await res.blob());
+      if (my !== turn) { URL.revokeObjectURL(url); throw Object.assign(new Error('speech stopped'), { code: 'aborted', stopped: true }); }
+      return new Promise((resolve, reject) => { const a = new Audio(url); audio = a; if (opts && opts.rate) a.playbackRate = opts.rate;
+        a._done = (why) => { a._done = null; URL.revokeObjectURL(url); if (audio === a) audio = null; emit('idle', why);
+          if (why === 'completed') resolve(); else reject(Object.assign(new Error('speech stopped'), { code: 'aborted', stopped: true })); };
+        a.onplay = () => emit('speaking'); a.onended = () => a._done && a._done('completed'); a.onerror = () => a._done && a._done('stopped');
+        a.play().catch(() => a._done && a._done('stopped')); }); };
     return {
-      speak(text, opts) { return new Promise((resolve, reject) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(text).slice(0, 2000)); if (opts && opts.rate) u.rate = opts.rate;
-        u.onstart = () => emit('speaking'); u.onend = () => { emit('idle', 'completed'); resolve(); }; u.onerror = () => { emit('idle', 'stopped'); reject(Object.assign(new Error('speech stopped'), { code: 'aborted' })); }; speechSynthesis.speak(u); } catch (e) { reject(e); } }); },
-      stop() { try { speechSynthesis.cancel(); } catch (e) {} }, onState(fn) { subs.add(fn); return () => subs.delete(fn); },
+      async speak(text, opts) { stopAll();
+        if (naturalOk) { try { return await naturalSpeak(text, opts); } catch (e) { if (e && e.stopped) throw e; } }
+        return browserSpeak(text, opts); },
+      stop() { stopAll(); }, onState(fn) { subs.add(fn); return () => subs.delete(fn); },
     };
   }
   const downloads = { async save({ filename, data }) { const blob = data instanceof Blob ? data : new Blob([data]); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); return { status: 'saved' }; } };
 
   const caps = {};
-  window.claude = { use(name) { return caps[name] || (caps[name] = ready.then(({ sb, session, profile }) => {
+  window.claude = { use(name) { return caps[name] || (caps[name] = ready.then(({ sb, session, profile, cfg }) => {
     const partner = !!profile && (profile.role === 'partner' || profile.role === 'owner');
     if (name === 'downloads') return downloads;
-    if (name === 'tts') return makeTts();
+    if (name === 'tts') return makeTts(sb, session, cfg);
     if (!sb) return null;
     if (name === 'user') return { me: async () => ({ id: session ? 'u_' + session.user.id : '', name: '', avatarUrl: '', color: '' }), id: async () => (session ? 'u_' + session.user.id : null),
       can: async () => !!session, isOwner: async () => !!profile && profile.role === 'owner', canEdit: async () => !!profile && profile.role === 'owner' };
