@@ -3033,7 +3033,7 @@ function mbRefresh(){ mbDoor(); if(mbDlg.open && !mbDlg.querySelector('textarea:
     try{ const d = await K.db.doc('members/'+mbUid()).get(); const v = d && d.exists!==false && d.data ? d.data() : null; if(v && v.name) MB.me = v; }catch(e){} MB.loaded = true;
     try{ K.db.collection('mq').limit(400).onSnapshot(snap=>{ MB.docs = snap.docs.map(d=>Object.assign({id:d.id}, d.data()||{})).filter(q=>typeof q.question==='string').sort((a,b)=>(b.ts||0)-(a.ts||0)); MB.ready = true; mbRefresh(); }, ()=>{ MB.ready = true; mbRefresh(); }); }catch(e){}
     mbDoor(); } else if(++n > 60) clearInterval(iv); }, 500); })();
-document.addEventListener('click', e=>{ if(e.target.closest('#mbDoor')){ MB.tab = MB.me && MB.docs.some(q=>q.uid===mbUid()) ? 'mine' : 'all'; if(mbToReview()) MB.tab = 'all'; mbRender(); if(!mbDlg.open) mbDlg.showModal(); } });
+document.addEventListener('click', e=>{ if(e.target.closest('#mbDoor')){ MB.tab = !MB.me || MB.docs.some(q=>q.uid===mbUid()) ? 'mine' : (pfMe() ? 'all' : 'archive'); if(mbToReview()) MB.tab = 'all'; mbRender(); if(!mbDlg.open) mbDlg.showModal(); } });
 function mbQHTML(q){ const me = pfMe(), mine = q.uid===mbUid(), rv = q.reviews || {}, checked = Object.keys(rv).filter(id=>PARTNERS[id]);
   return `<details class="mbq" data-q="${esc(q.id)}"><summary><span class="mbqq">“${esc(q.question)}”</span><span class="mbmeta">${esc(kDate(q.ts))} · asked by ${mine ? 'you' : q.role ? 'a member · '+esc(q.role) : 'a member'}${checked.length ? ` · <b class="mbok">✓ partner-checked by ${esc(checked.map(mbName).join(', '))}</b>` : ' · twin answer, not yet partner-checked'}</span>
     <span class="mbrec"><i>Recommendation</i> ${esc(q.headline||'')}</span></summary>
