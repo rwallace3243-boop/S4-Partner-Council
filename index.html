@@ -775,6 +775,7 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
 @keyframes startglow{0%,100%{box-shadow:0 0 0 0 rgba(242,107,33,.45)}50%{box-shadow:0 0 0 12px rgba(242,107,33,0)}}@keyframes startpop{50%{transform:scale(1.07)}}
 @media (prefers-reduced-motion:reduce){.picker.start,.picker.start .startbadge{animation:none}}
 .dlgclose{margin-left:auto}
+.gbadge{display:inline-block;font-style:normal;font-weight:800;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;background:#F26A21;color:#fff;border-radius:999px;padding:3px 10px;vertical-align:middle}.gbadge.big{margin-bottom:8px;font-size:12.5px}.view.gview{border:2px dashed #F26A21;background:#FFF6EE}.rreact li.gst,.rclaim.gst{background:#FFF6EE;box-shadow:inset 4px 0 0 #F26A21}.gadd{margin:12px 0;border:2px dashed #F26A21;background:#FFF6EE;border-radius:12px;padding:10px 14px;color:#3B1D0A}.gadd p{margin:6px 0 0;font-size:15.5px;line-height:1.45}
 #medlg .twsteps{margin:8px 0 10px;padding-left:22px;display:grid;gap:8px;font-size:15.5px;line-height:1.45}#medlg .twsteps .btn{padding:7px 14px;font-size:14px;margin-left:6px}#medlg #twPrompt{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:13px/1.45 var(--mono,monospace);background:var(--sunk,#F4F7FB);color:inherit;margin-bottom:8px}#medlg #twPrompt[hidden]{display:none}#medlg #twCopyMsg{margin-left:8px;font-weight:700;color:#1E8E5A}
 .gtag.ghost{color:#FFB37A}.roster .seat .gtag.ghost{display:block;font-size:9px}.seat.guest{outline:2px dashed #F26A21;outline-offset:-2px}.lb.ghostlb{background:#FFF1E6;color:#9A3412;border:1px dashed #F26A21}
 #invite .ghwarn{background:#FFF1E6;border:1px dashed #F26A21;border-radius:12px;padding:10px 12px;font-size:14.5px;color:#7C2D12}#invite .ghmore{margin-top:16px}#invite .ghmore summary{cursor:pointer;font-weight:700;font-size:15px}#invite #ghWho,#invite #ghFocus{font-size:16px}
@@ -870,9 +871,9 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
     <div class="step"><div class="num">02</div><div><h3>Each twin takes a view</h3><p class="agnote">Each twin is a separate AI agent. It answers on its own, before it hears the others.</p>
       <div class="legend"><span class="chip approved">Approved partner position</span><span class="chip inferred">Inferred likely position</span><span class="chip general">General AI analysis</span></div>
       <div id="s2" class="views"><p class="empty">The relevant twins will appear here.</p></div></div></div>
-    <div class="step" hidden style="display:none"><div class="num">03</div><div><h3>What the twins debated</h3><p class="agnote">Coach Luma puts one twin's point to the table, every other twin responds, and she carries forward the response that moves the discussion furthest.</p><div id="s3"><p class="empty">The council debates before it answers.</p></div></div></div>
-    <div class="step"><div class="num">03</div><div><h3>Council recommendation</h3><div id="s4"><p class="empty">One synthesized answer from Synergies4.</p></div></div></div>
-    <div class="step"><div class="num">04</div><div><h3>Luma's handoff</h3><div id="s5"><p class="empty">Try a product, see a demo, talk with a partner, or add your specifics and have the council reconsider.</p></div></div></div>
+    <div class="step"><div class="num">03</div><div><h3>What the council is debating</h3><p class="agnote">Coach Luma puts one point to the table and every other twin responds. The conclusion comes in the recommendation.</p><div id="s3"><p class="empty">The council debates before it answers.</p></div></div></div>
+    <div class="step"><div class="num">04</div><div><h3>Council recommendation</h3><div id="s4"><p class="empty">One synthesized answer from Synergies4.</p></div></div></div>
+    <div class="step"><div class="num">05</div><div><h3>Luma's handoff</h3><div id="s5"><p class="empty">Try a product, see a demo, talk with a partner, or add your specifics and have the council reconsider.</p></div></div></div>
     </div>
   </section>
 
@@ -1459,9 +1460,9 @@ if(window.claude && typeof window.claude.use==='function'){
 let SCN = SAMPLE;
 
 function renderView(v){ const p = PARTNERS[v.id];
-  if(p.guest) return `<article class="view" data-id="${v.id}"><div class="vh"><img class="dot" src="${FACES[v.id]}" alt=""><div><h4>${esc(p.name)}</h4><span>${esc([p.title,p.role].filter(Boolean).join(' · '))}</span></div></div>
+  if(p.guest) return `<article class="view gview" data-id="${v.id}"><div class="gbadge big">Guest contribution</div><div class="vh"><img class="dot" src="${FACES[v.id]}" alt=""><div><h4>${esc(p.name)}</h4><span>${esc([p.title,p.role].filter(Boolean).join(' · '))}</span></div></div>
   <span class="chip inferred">${p.ghost ? 'Temporary guest · AI-built · inferred view' : 'Special guest · inferred view'}</span>
-  <ul>${v.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="src">Lens: ${esc(v.lens)}. Source: the guest profile uploaded by the inviter, not reviewed by the guest.</div></article>`;
+  <ul>${v.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="src">Lens: ${esc(v.lens)}. Source: ${p.ghost ? 'a profile Coach Luma built from research. Not the real person' : 'the guest profile uploaded by the inviter, not reviewed by the guest'}.</div></article>`;
   return `<article class="view" data-id="${v.id}"><div class="vh"><img class="dot" src="${FACES[v.id]}" alt=""><div><h4>${esc(p.name)}</h4><span>${esc(p.title)} · ${esc(p.role)}</span></div></div>
   <span class="chip inferred">${LABEL.inferred}</span>
   <ul>${v.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="src">Lens: ${esc(v.lens)}. Source: ${SRC}${SCN!==SAMPLE && typeof kActive==='function' && kActive(v.id).length ? ', plus '+kActive(v.id).length+' note'+(kActive(v.id).length>1?'s':'')+' from '+esc(p.name.split(' ')[0])+"'s own archive" : ''}, not yet partner reviewed.</div></article>`; }
@@ -1471,6 +1472,7 @@ function recHTML(scn, ans){ const r = scn.rec;
   return `<div class="rec"><div class="eyebrow">Synergies4 recommends</div><h4>${esc(r.headline)}</h4>
   <ol>${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
   <div class="meta">${r.agree?`<div><b>${scn.views.some(v=>PARTNERS[v.id]&&PARTNERS[v.id].guest)?'The whole table agrees':'All five twins agree'}</b><br>${esc(r.agree)}</div>`:''}${r.open.length?`<div><b>Open questions for you</b><ul>${r.open.map(o=>`<li>${esc(o)}</li>`).join('')}</ul><button class="linkbtn" type="button" id="opOpen2">Answer these to sharpen the recommendation</button></div>`:''}</div>
+  ${r.guest ? `<div class="gadd"><b>What our guest added</b> <em class="gbadge">${esc(r.guestName||'Guest')} · temporary guest, AI-built</em><p>${esc(r.guest)}</p></div>` : ''}
   ${ans?`<p class="gov" style="color:var(--ink)"><b>Using your answer:</b> ${esc(ans.note)}</p>`:''}
   <p class="gov">Basis: ${scn.views.length} views labeled inferred, drawn from the partners' Draft 1.0 twin profiles${(scn===SAMPLE||scn.fromSample)?'':'. Each view was written live by that twin\'s own AI agent, and Coach Luma drew this recommendation from what they said'}. None has been partner reviewed or approved yet.</p></div>`; }
 function doorsHTML(scn){
@@ -1812,7 +1814,7 @@ ${agRecRules}
 SYNERGIES4 OFFERS (pick the single best fit for the handoff): ${PRODUCTS.join('; ')}.
 ${AG_STYLE}
 
-Return ONLY JSON: {${qa && qa.length ? `"note": "one sentence starting with 'You said' on how the visitor's answers shape the recommendation, under 30 words", ` : ''}"rec": {"headline": "the direct answer to the visitor's question as one sentence under 14 words", "steps": [4 or 5 steps, each under 34 words], "agree": "what everyone at the table agrees on, under 24 words", "open": [2 blunt further questions whose answers would sharpen the steps, each under 14 words]}, "product": "one of: ${PRODUCTS.join(' | ')}", "productLine": "one line on what the visitor would do with it, under 14 words"}`;
+Return ONLY JSON: {${qa && qa.length ? `"note": "one sentence starting with 'You said' on how the visitor's answers shape the recommendation, under 30 words", ` : ''}"rec": {"headline": "the direct answer to the visitor's question as one sentence under 14 words", "steps": [4 or 5 steps, each under 34 words], "agree": "what everyone at the table agrees on, under 24 words", "open": [2 blunt further questions whose answers would sharpen the steps, each under 14 words]}, "product": "one of: ${PRODUCTS.join(' | ')}", "productLine": "one line on what the visitor would do with it, under 14 words"${views.some(v=>PARTNERS[v.id] && PARTNERS[v.id].guest) ? `, "guest": "one or two plain sentences, under 40 words, on what the guest ${views.filter(v=>PARTNERS[v.id] && PARTNERS[v.id].guest).map(v=>PARTNERS[v.id].name).join(', ')} specifically added to or changed in this recommendation. Be honest: if the guest added little, say so"` : ''}}`;
 
 /* One call, retried when Claude is busy. Several at once, but never more than the host tolerates. */
 async function agCall(prompt, tier, keep){ for(let i = 0;; i++){ try{ return await CAP.sample.json(prompt, {modelTier:tier||'default', cache:false, label:'The council is thinking', keep:!!keep}); }
@@ -1842,6 +1844,10 @@ function renderRound(r, i){ const face = id => `<img class="dot" src="${FACES[id
   <div class="rclaim">${face(r.focus)}<div><b>${esc(PARTNERS[r.focus].name)} twin</b><p>${esc(r.claim)}</p>${r.why ? `<i>Why Luma chose this point: ${esc(r.why)}</i>` : ''}</div></div>
   <ul class="rreact">${r.reactions.map(x=>`<li class="${x.id===r.pick ? 'pick' : ''}">${face(x.id)}<div><b>${esc(PARTNERS[x.id].name)} twin</b> <em class="st ${x.stance}">${AG_STANCE[x.stance]}</em>${x.id===r.pick ? ' <em class="rpick">Luma carried this forward</em>' : ''}<p>${esc(x.say)}</p></div></li>`).join('')}</ul>
   <div class="res"><b>Why ${esc(agFirst(r.pick))}'s response:</b> ${esc(r.pickWhy)}<br><b>Where the table stands:</b> ${esc(r.res)}</div></div>`; }
+function renderDebate(r){ const face = id => `<img class="dot" src="${FACES[id]||FACES.luma}" alt="">`, isG = id => PARTNERS[id] && PARTNERS[id].guest, gt = id => isG(id) ? ' <em class="gbadge">Guest contribution</em>' : '';
+  return `<div class="round"><div class="rhead">The point on the table</div>
+  <div class="rclaim${isG(r.focus)?' gst':''}">${face(r.focus)}<div><b>${esc(PARTNERS[r.focus].name)}${isG(r.focus)?'':' twin'}</b>${gt(r.focus)}<p>${esc(r.claim)}</p></div></div>
+  <ul class="rreact">${r.reactions.map(x=>`<li class="${isG(x.id)?'gst':''}">${face(x.id)}<div><b>${esc(PARTNERS[x.id].name)}${isG(x.id)?'':' twin'}</b> <em class="st ${x.stance}">${AG_STANCE[x.stance]}</em>${gt(x.id)}<p>${esc(x.say)}</p></div></li>`).join('')}</ul></div>`; }
 /* The live session. Returns {scn, ans}, or null after ending the run with a message. */
 async function runLive(q, roleName, ctx){
   const c = {q, role:roleName, ctx}, ids = councilIds().filter(id=>SEAT_ORDER.includes(id));
@@ -1881,16 +1887,29 @@ async function runLive(q, roleName, ctx){
   if(!running) return null;
   if(qa.length) ans = {label:qa.map(x=>x.a).join('; '), custom:true, note:''};
   /* The twins' responses to each other still feed the recommendation, but they are no longer played back or shown (Build 43). Wait at most 12 seconds for them. */
-  const finalP = Promise.race([r1P, new Promise(r=>setTimeout(()=>r(null), 12000))]).then(r1=>agCall(agFinalPrompt(c, scn.views, [r1].filter(Boolean), qa), 'default', true));
+  const r1Now = Promise.race([r1P, new Promise(r=>setTimeout(()=>r(null), 12000))]);
+  const finalP = r1Now.then(r1=>agCall(agFinalPrompt(c, scn.views, [r1].filter(Boolean), qa), 'default', true));
   finalP.catch(()=>{});
-  ids.forEach(id=>onState(id, 'done', 'View shared')); stopDebate();
+  /* Build 46: a short spoken summary of what the table is debating. No conclusions; those stay in the recommendation. */
+  { const r = await r1Now; if(!running) return null;
+    ids.forEach(id=>onState(id, 'done', 'View shared'));
+    if(r){ scn.debate = r; $('#s3').innerHTML = renderDebate(r);
+      const isG = id => PARTNERS[id] && PARTNERS[id].guest, short = t => { t = String(t||'').trim(); return t.length > 190 ? t.slice(0,190).replace(/\s+\S*$/,'') + '…' : t; };
+      const ch = r.reactions.filter(x=>x.stance==='challenge'), bu = r.reactions.filter(x=>x.stance==='build'), other = (ch.find(x=>!isG(x.id)) || bu.find(x=>!isG(x.id)) || r.reactions.find(x=>!isG(x.id))), g = r.reactions.find(x=>isG(x.id));
+      const verb = {agree:'agrees', build:'builds on it', challenge:'pushes back'};
+      setTalker(r.focus, r.reactions.map(x=>x.id));
+      await lumaSpeak(`Here is what the table is debating. ${agFirst(r.focus)}${isG(r.focus) ? ', our guest,' : ''} put this forward. ${short(r.claim)}`); if(!running) return null;
+      if(other){ setTalker(other.id, []); await lumaSpeak(`${agFirst(other.id)} ${verb[other.stance]}. ${short(other.say)}`); if(!running) return null; }
+      if(g){ setTalker(g.id, []); await lumaSpeak(`And our guest, ${PARTNERS[g.id].name}, ${verb[g.stance]}. ${short(g.say)}`); if(!running) return null; }
+      if(S.ok) say('luma',''); }
+    stopDebate(); }
   /* 5. Luma writes the recommendation from what was actually said. */
   $('#lumaLine').textContent = 'Coach Luma is drawing the recommendation from what the twins said.'; if(S.ok){ say('luma','Drawing the recommendation together…'); S.lumaBusy = true; }
   let d; try{ d = await finalP; }catch(e){ if(S.ok) S.lumaBusy = false; return fail(e); }
   if(S.ok){ S.lumaBusy = false; say('luma',''); }
   const rec = (d && d.rec) || {}, steps = (Array.isArray(rec.steps) ? rec.steps : []).map(s=>agStr(s,320)).filter(Boolean).slice(0,6);
   if(!steps.length || !agStr(rec.headline,180)) return fail({});
-  scn.rec = {headline:agStr(rec.headline,180), steps, agree:agStr(rec.agree,240), open:(Array.isArray(rec.open) ? rec.open : []).slice(0,3).map(o=>agStr(o,160)).filter(Boolean)};
+  scn.rec = {guest:agStr(d.guest,320), guestName:scn.views.filter(v=>PARTNERS[v.id] && PARTNERS[v.id].guest).map(v=>PARTNERS[v.id].name).join(', '), headline:agStr(rec.headline,180), steps, agree:agStr(rec.agree,240), open:(Array.isArray(rec.open) ? rec.open : []).slice(0,3).map(o=>agStr(o,160)).filter(Boolean)};
   scn.product = PRODUCTS.includes(d.product) ? d.product : 'Consulting engagement'; scn.productLine = agStr(d.productLine,140);
   if(ans) ans.note = agStr(d.note,260) || `You said "${ans.label}". The recommendation below takes that into account.`;
   return {scn, ans}; }
@@ -2432,7 +2451,7 @@ function onePagerHTML(){ const scn = SCN, r = scn.rec, ans = lastAns, hasGuest =
   <div class="opq"><b>The question</b><p>${esc(curQ)}</p>${curCtx?`<p class="sub"><b>Specifics:</b> ${esc(curCtx)}</p>`:''}${ans?`<p class="sub"><b>Your answer to the partners:</b> ${esc(ans.note)}</p>`:''}</div>
   <div class="opgrid"><div><h3>Recommended steps</h3><ol class="opsteps">${r.steps.map((s,i)=>`<li>${esc(s)} ${stepFbHTML(i, s)}</li>`).join('')}</ol>${lumaAskHTML()}</div>
   <div>${scn.tensions.length?`<h3>What the council debated</h3>${scn.tensions.map(t=>`<div class="opdeb"><b>${esc(opFirst(t.a))} and ${esc(opFirst(t.b))}</b><p>${esc(t.res)}</p></div>`).join('')}`:''}
-  ${r.agree?`<h3>${hasGuest?'The whole table agrees':'All five twins agree'}</h3><p>${esc(r.agree)}</p>`:''}
+  ${r.agree?`<h3>${hasGuest?'The whole table agrees':'All five twins agree'}</h3><p>${esc(r.agree)}</p>`:''}${r.guest?`<h3>What our guest added</h3><p><b>${esc(r.guestName||'Guest')}</b> (temporary guest, AI-built): ${esc(r.guest)}</p>`:''}
   </div></div>
   ${(scn.openQA||[]).length?`<div class="oqdone" id="oqDone"><h3>Your answers, now built into the steps above</h3>${scn.openNote?`<p class="sub">${esc(scn.openNote)}</p>`:''}<ul>${scn.openQA.map(x=>`<li><b>${esc(x.q)}</b> ${esc(x.a)}</li>`).join('')}</ul></div>`:''}
   ${r.open.length?`<form class="oq" id="oqForm"><h3>Open questions for you</h3><p class="sub">Answer any of these and the council will update the recommendation with your answers.</p>
@@ -2526,6 +2545,7 @@ function onePagerPdf(){ const { jsPDF } = window.jspdf; const d = new jsPDF({uni
   head('Recommended steps'); r.steps.forEach((s,i)=> para(s, {ind:16, mark: yy => { font('bold', 10, BLUE); d.text((i+1)+'.', M, yy+8.2); }}));
   if(scn.tensions.length){ head('What the council debated'); scn.tensions.forEach((t,i)=>{ need(28); para(`${opFirst(t.a)} and ${opFirst(t.b)}`, {st:'bold', after:0}); para(`${t.res}  (${opTally('t'+i)})`, {after:5}); }); }
   if(r.agree){ head(scn.views.some(v=>PARTNERS[v.id]&&PARTNERS[v.id].guest) ? 'The whole table agrees' : 'All five twins agree'); para(r.agree); }
+  if(r.guest){ head('What our guest added'); para(`${r.guestName||'Guest'} (temporary guest, AI-built): ${r.guest}`); }
   if(r.open.length){ head('Open questions for you'); r.open.forEach(bullet); }
   head('Where each twin landed'); scn.views.forEach(v=>{ font('bold', 9.5, INK); const nm = T(opFirst(v.id)), nw = d.getTextWidth(nm) + 8; para(v.say, {sz:9.5, col:MUTED, ind:108, after:3, mark: yy => { font('bold', 9.5, INK); d.text(nm, M, yy+7.8); }}); });
   head('Validation and feedback'); para('Agreement with this recommendation: '+opTally('rec'));
@@ -3683,6 +3703,7 @@ pfDlg.addEventListener('click', async e=>{ if(PF.view !== 'fb') return;
     FB.busy = false; if(PF.view === 'fb') pfRender(); } });
 
 const BUILDS = [
+  {n:46, d:'29 Nov 2026', t:'Debate summary and guest highlights', c:['Coach Luma now gives a short spoken summary of what the table is debating: the point on the table and who pushes back. No mini-conclusions','The right panel shows that debate under What the council is debating','A guest expert\'s view and responses are highlighted in orange as Guest contribution','The recommendation says what the guest added']},
   {n:45, d:'29 Nov 2026', t:'Guest expert and Digital Twin document', c:['Invite one guest expert to the table: name a well-known expert or describe the kind you need','Coach Luma researches them and builds their background, experience and way of thinking, then seats them as their own AI agent','The guest is clearly marked temporary and AI-built, not the real person, and stays for this visit only','One guest at a time. A new guest replaces the current one','My profile has a new Digital Twin document section: copy a prompt into Copilot in Outlook, it writes a portrait of how you think and work from your own emails, chats and meetings, then you upload it here','The council uses a short summary of that document to fit its advice to you. Partners can also teach their twin from it']},
   {n:44, d:'29 Nov 2026', t:'Who it is for', c:['The landing page has a new Who it is for section: three example people (an executive, a change leader, a solopreneur), each with a five-step picture story of how they use the council']},
   {n:43, d:'29 Nov 2026', t:'Straight to the recommendation', c:['The two short partner-to-partner agreements are no longer played or shown. After your answers the council goes straight to the recommendation','Sessions are shorter, with fewer AI calls','The one-pager, PDF and council report no longer carry those agreements','Partners Only: Solution architecture, Feedback archive and Records now sit at the top of the window']},
