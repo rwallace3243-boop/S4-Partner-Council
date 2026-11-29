@@ -694,6 +694,10 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
 .laqa{border-left:3px solid var(--accent);padding:2px 0 2px 10px;margin-bottom:10px}.laqa p{margin:2px 0 0}
 #medlg{border:0;border-radius:18px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 32px);background:var(--surface,#fff);color:var(--ink)}#medlg::backdrop{background:rgba(0,20,45,.55)}#medlg .bd{padding:20px 22px}#medlg .bdh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}#medlg h3{margin:18px 0 6px;font-size:15px}
 #medlg .melab{display:block;font-weight:700;font-size:13px;margin:12px 0 4px}#medlg #meName{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;background:transparent;color:inherit}#medlg .meres{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}#medlg .meres p{margin:6px 0 0}#medlg .mechk{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:8px 0}#medlg .krow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+#savepill{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:2147483001;padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px;color:#fff;background:#0A1F3C;box-shadow:0 8px 24px rgba(10,30,70,.3);pointer-events:none}
+#savepill[hidden]{display:none}#savepill.saved{background:#1E7A4C}#savepill.failed{background:#B3261E}
+#proom textarea,#proom input:not([type=checkbox]):not([type=radio]),#proom select{font-size:17px !important;line-height:1.45 !important}
+#proom .pfact textarea{min-height:78px !important}#proom .pfact input[type=checkbox]{width:22px;height:22px;margin-top:6px}#proom label{font-size:15.5px}#proom .pfbtn{font-size:16px}#proom .pffine{font-size:14px}#proom .pfin{font-size:16px}
 </style>
 
 <div class="wrap">
@@ -1422,6 +1426,20 @@ function hush(){ quiet(); if(lumaResolve) lumaResolve(); }
 $('#sound').addEventListener('click', ()=>{ Sound.on = !Sound.on; const b = $('#sound'); b.setAttribute('aria-pressed', Sound.on); b.textContent = Sound.on ? 'Sound on' : 'Sound off'; if(!Sound.on) quiet(); else audioInit(); });
 
 
+
+/* ---------- Saved notice: every store of something the person entered shows Saving, then Saved ---------- */
+const SaveUI = {n:0, el:null, t:0};
+const SAVE_QUIET = /^(history|trending)$/;
+function saveShow(state){ let d = SaveUI.el; if(!d){ d = SaveUI.el = document.createElement('div'); d.id = 'savepill'; d.setAttribute('role','status'); d.setAttribute('aria-live','polite'); }
+  const dl = [...document.querySelectorAll('dialog[open]')].filter(x=>{ try{ return x.matches(':modal'); }catch(e){ return true; } }), host = dl[dl.length-1] || document.body; if(d.parentNode !== host) host.appendChild(d);
+  d.className = state; d.textContent = state==='saving' ? 'Saving…' : state==='saved' ? '✓ Saved to your ' + (window.__standalone ? 'account' : 'council records') : '! Not saved. Please try again.';
+  d.hidden = false; clearTimeout(SaveUI.t); if(state !== 'saving') SaveUI.t = setTimeout(()=>{ d.hidden = true; }, state==='saved' ? 2600 : 7000); }
+function saveTrack(col, p){ if(SAVE_QUIET.test(String(col).split('/')[0]) || !p || !p.then) return p; SaveUI.n++; saveShow('saving');
+  p.then(()=>{ if(--SaveUI.n <= 0){ SaveUI.n = 0; saveShow('saved'); } }, ()=>{ SaveUI.n = Math.max(0, SaveUI.n-1); saveShow('failed'); }); return p; }
+function saveWrap(db){ if(!db) return db;
+  const wDoc = (col, ref) => new Proxy(ref, {get(t, k){ const v = t[k]; if(k==='set' || k==='update' || k==='delete') return (...a)=>saveTrack(col, v.apply(t, a)); return typeof v === 'function' ? v.bind(t) : v; }});
+  const wCol = (col, ref) => new Proxy(ref, {get(t, k){ const v = t[k]; if(k==='add') return (...a)=>saveTrack(col, v.apply(t, a)); if(k==='doc') return (...a)=>wDoc(col, v.apply(t, a)); return typeof v === 'function' ? v.bind(t) : v; }});
+  return {collection: name => wCol(name, db.collection(name)), doc: path => wDoc(String(path).split('/')[0], db.doc(path))}; }
 /* ---------- Thinking pop-up: shows whenever the AI is working, with Speed up and Stop ---------- */
 const Busy = {jobs:new Set(), quick:false, asking:false, t0:0, el:null, iv:0};
 function busyWrap(x){ if(!x || typeof x.json !== 'function') return x;
@@ -2114,7 +2132,7 @@ profDlg.addEventListener('click', async e=>{ const b = e.target.closest('.kret')
   try{ await K.db.collection('knowledge').doc(b.dataset.k).update({status:'retired', retiredAt:Date.now(), retiredBy:(K.me&&K.me.name)||''}); }catch(err){ b.disabled=false; b.textContent='Could not retire. Try again.'; } });
 (async()=>{ if(!(window.claude && window.claude.use)) return;
   try{ K.user = await window.claude.use('user'); if(K.user){ K.me = await K.user.me(); K.canWrite = await K.user.can('data.write'); } }catch(e){}
-  try{ K.db = await window.claude.use('db'); }catch(e){}
+  try{ K.db = saveWrap(await window.claude.use('db')); }catch(e){}
   if(!K.db){ kRefresh(); return; }
   const slow = setTimeout(()=>{ if(!K.ready){ K.err = 'The archive cannot be reached yet. It will appear here when it loads.'; kRefresh(); } }, 10000);
   K.db.collection('knowledge').orderBy('ts','desc').limit(500).onSnapshot(snap=>{ clearTimeout(slow); K.err='';
@@ -3222,6 +3240,7 @@ meDlg.addEventListener('click', async e=>{
     catch(err){ msg.textContent = err && err.code === 'cancelled' ? 'Stopped.' : 'Could not create the report just now. Please try again.'; }
     btn.disabled = false; } });
 const BUILDS = [
+  {n:38, d:'28 Nov 2026', t:'You can see when your entries are saved', c:['Every time something you tick, type or upload is stored, a notice at the top of the screen says Saving, then turns green and says Saved','If a save fails, the notice turns red and says so, so you never have to guess','In the Partners Only room, everything you type or edit is now in much bigger text, including the suggested actions in a gift walk-through']},
   {n:37, d:'28 Nov 2026', t:'My profile: resume and knowledge report', c:['New My profile window: on the member site it is in the profile circle at the top right, on the Claude page it is a button at the top','Upload your resume as PDF, Word or text. The file and its full text stay private to you. The council tailors its advice from a short summary','Partners can pass that summary to their digital twin so it knows their background','Create my knowledge report: a Synergies4 branded PDF of what you know and have shown about AI and business, drawn only from your own questions, scores, feedback and resume','The thinking pop-up now always sits in the center of the screen']},
   {n:36, d:'28 Nov 2026', t:'Thinking pop-up, newest on top, score each step', c:['Whenever the AI is working, a pop-up in the center of the screen says what it is doing and how long it has taken','Speed up skips the animation and voice and moves the waiting work to the faster model. Stop cancels the work straight away, including a council session in progress','The session panel always puts the newest question or comment at the top, including the newest of Luma’s questions','Every recommended step in the one-pager has a thumbs up and thumbs down, saved where the partners can see them','You can ask Coach Luma a question about the recommendation or about any single step, and her answer appears right there']},
   {n:35, d:'28 Nov 2026', t:'Two clear next steps', c:['After the recommendation there are now only two next steps: talk it through with a partner, or get a proposal for a consulting, coaching or mentoring engagement','The demo option is removed','Adding detail to have the council reconsider is tucked into one small line']},
