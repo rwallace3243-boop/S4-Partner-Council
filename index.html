@@ -3215,7 +3215,9 @@ const meRef = () => { const uid = K.me && K.me.id; if(!K.db || !uid) return null
 async function meLoad(){ if(ME.loaded) return; let d = null; const ref = meRef();
   if(ref){ try{ const s = await ref.get(); d = s && s.exists ? s.data() : null; }catch(e){} }
   if(!d){ try{ const l = JSON.parse(localStorage.getItem(ME_KEY) || 'null'); if(l && l.uid === ((K.me && K.me.id) || '')) d = l; }catch(e){} }
-  ME.doc = d || {}; ME.loaded = !!ref; }
+  ME.doc = d || {}; ME.loaded = !!ref;
+  if(!ME.doc.name){ if(typeof mbLoad === 'function'){ try{ await mbLoad(); }catch(e){} } const g = meNameGuess(); if(g) ME.doc.name = String(g).slice(0,80); } }
+function meNameGuess(){ return (ME.doc && ME.doc.name) || (typeof MB !== 'undefined' && MB.me && MB.me.name) || (K.me && K.me.name) || ''; }
 async function meSave(){ const ref = meRef(); let ok = false; ME.doc.uid = (K.me && K.me.id) || '';
   if(ref){ try{ await ref.set(ME.doc); ok = true; }catch(e){} }
   try{ localStorage.setItem(ME_KEY, JSON.stringify(ME.doc)); }catch(e){} return ok; }
@@ -3296,7 +3298,7 @@ const meDlg = document.createElement('dialog'); meDlg.id = 'medlg'; meDlg.setAtt
 meDlg.addEventListener('click', e=>{ if(e.target === meDlg || e.target.closest('.px')) meDlg.close(); });
 function meHTML(){ const d = ME.doc || {}, has = !!d.resumeText, me = opMe();
   return `<div class="bd"><div class="bdh"><div><div class="eyebrow">Private to you</div><h2 id="meH">My profile</h2></div><button type="button" class="px" aria-label="Close">×</button></div>
-  <label class="melab" for="meName">Your name, as it should print on your report</label><input id="meName" maxlength="80" autocomplete="name" value="${esc(d.name||'')}" placeholder="First and last name">
+  <label class="melab" for="meName">Your name, as it should print on your report</label><input id="meName" maxlength="80" autocomplete="name" value="${esc(meNameGuess())}" placeholder="First and last name">
   <h3>My resume</h3>
   ${has ? `<div class="meres"><b>${esc(d.resumeName||'Resume')}</b> <span class="sub">added ${esc(kDate(d.ts))}</span>${d.summary ? `<p>${esc(d.summary)}</p>` : ''}${(d.skills||[]).length ? `<p class="sub">Skills: ${esc(d.skills.join(', '))}</p>` : ''}</div>` : `<p class="kintro">Add your resume so the council knows your background and can tailor its advice to you.</p>`}
   <p class="sub">PDF, Word (.docx) or text. Your file and its full text stay private to you. The AI works from a short summary.</p>
@@ -3462,7 +3464,7 @@ pfDlg.addEventListener('click', e=>{ if(PF.view !== 'arch') return; const tb = e
   const li = e.target.closest('[data-ast]'); if(li){ ARCH.play = false; pfDlg.querySelector('#archPlay').textContent = 'Play'; archStop(); archStep(+li.dataset.ast); } });
 pfDlg.addEventListener('close', archStop);
 const BUILDS = [
-  {n:41, d:'28 Nov 2026', t:'An obvious place to start', c:['The role panel is now a glowing orange Start here box with two numbered steps: pick your role, then pick your situation','The glow stops once your first question is with the council','On phones and smaller screens the Start here box now comes first, above the boardroom','The one-pager and My profile now have a Close button at the bottom right']},
+  {n:41, d:'28 Nov 2026', t:'An obvious place to start', c:['The role panel is now a glowing orange Start here box with two numbered steps: pick your role, then pick your situation','The glow stops once your first question is with the council','On phones and smaller screens the Start here box now comes first, above the boardroom','The one-pager and My profile now have a Close button at the bottom right','My profile fills in your name from your sign-up, so you do not type it again']},
   {n:40, d:'28 Nov 2026', t:'Landing page and solution architecture', c:['New Synergies4 landing page: signed-out visitors to the member site see it first, with sign-up, sign-in and a look-around option. About the council in the footer reopens it','Partners Only has a new Solution architecture page: one landscape picture of every platform and service the council runs on','Pick one of seven use cases and the picture plays it step by step, showing where logins, questions, scores, feedback, emails and files travel']},
   {n:39, d:'28 Nov 2026', t:'The council emails the partners itself', c:['On the member site, when a partner requests feedback, every other partner gets an email from the council straight away','When a partner gives feedback, the receiver gets an email saying a gift is waiting. The email never contains the feedback itself','A notice at the top confirms how many partners were emailed']},
   {n:38, d:'28 Nov 2026', t:'You can see when your entries are saved', c:['Every time something you tick, type or upload is stored, a notice at the top of the screen says Saving, then turns green and says Saved','If a save fails, the notice turns red and says so, so you never have to guess','In the Partners Only room, everything you type or edit is now in much bigger text, including the suggested actions in a gift walk-through']},

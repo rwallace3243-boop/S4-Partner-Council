@@ -133,9 +133,13 @@
   window.claude = { use(name) { return caps[name] || (caps[name] = ready.then(({ sb, session, profile, cfg }) => {
     const partner = !!profile && (profile.role === 'partner' || profile.role === 'owner');
     if (name === 'downloads') return downloads;
+    /* The person's name: what they typed at sign-up, else read from a first.last@ email address. */
+    const nameOf = (ses) => { if (!ses || !ses.user) return ''; const m = ses.user.user_metadata || {}; const n = String(m.full_name || m.name || '').trim(); if (n) return n.slice(0, 80);
+      const local = String(ses.user.email || '').split('@')[0]; if (!/^[a-z]+[._-][a-z]+$/i.test(local)) return '';
+      return local.split(/[._-]/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' '); };
     if (name === 'tts') return makeTts(sb, session, cfg);
     if (!sb) return null;
-    if (name === 'user') return { me: async () => ({ id: session ? 'u_' + session.user.id : '', name: '', avatarUrl: '', color: '' }), id: async () => (session ? 'u_' + session.user.id : null),
+    if (name === 'user') return { me: async () => ({ id: session ? 'u_' + session.user.id : '', name: nameOf(session), avatarUrl: '', color: '' }), id: async () => (session ? 'u_' + session.user.id : null),
       can: async () => !!session, isOwner: async () => !!profile && profile.role === 'owner', canEdit: async () => !!profile && profile.role === 'owner' };
     if (!session) return null; // storage and live answers need a sign-in
     if (name === 'db') return makeDb(sb);
@@ -187,11 +191,11 @@
         return say(error) || 'That email and password do not match. Try again, or use "Forgot password".';
       }, [['New here? Create your member login', () => { st.email = e.input.value.trim(); signUp(); }], ['Forgot password', () => { st.email = e.input.value.trim(); forgot(); }]]); };
 
-    const signUp = () => { const e = emailField(), p = passField('Choose a password (6 characters or more)', 'new-password');
-      step('Create your member login', 'We will send you an email to confirm the address is yours.', [e, p], 'Sign up', async () => {
+    const signUp = () => { const n = field('Your name', { type: 'text', required: true, autocomplete: 'name', maxLength: 80, placeholder: 'First and last name' }), e = emailField(), p = passField('Choose a password (6 characters or more)', 'new-password');
+      step('Create your member login', 'We will send you an email to confirm the address is yours.', [n, e, p], 'Sign up', async () => {
         st.email = e.input.value.trim().toLowerCase();
         if (p.input.value.length < 6) return 'Please choose a password with 6 characters or more.';
-        const { data, error } = await sb.auth.signUp({ email: st.email, password: p.input.value, options: { emailRedirectTo: location.origin + '/' } });
+        const { data, error } = await sb.auth.signUp({ email: st.email, password: p.input.value, options: { emailRedirectTo: location.origin + '/', data: { full_name: n.input.value.replace(/\s+/g, ' ').trim().slice(0, 80) } } });
         if (error) return say(error) || (/password/i.test(error.message || '') ? 'Please choose a longer password.' : 'Could not create the login. Please check the email address.');
         if (data && data.session) return;                     // confirmation is off in Supabase: already signed in
         verify('signup');
