@@ -126,6 +126,8 @@
     const css = document.createElement('style');
     css.textContent = '#s4auth{position:fixed;right:12px;bottom:12px;z-index:50;display:flex;gap:8px;align-items:center;background:#002F5F;color:#fff;border-radius:999px;padding:7px 8px 7px 14px;font:600 13px system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,20,45,.35)}#s4auth button,#s4dlg button{font:600 13px system-ui,sans-serif;border:0;border-radius:999px;padding:8px 14px;background:#fff;color:#002F5F;cursor:pointer}'
       + '#s4dlg{border:0;border-radius:16px;padding:0;width:min(380px,calc(100vw - 32px));background:#fff;color:#0b2540;font:400 14px system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,20,45,.45)}#s4dlg::backdrop{background:rgba(0,20,45,.55)}#s4dlg form{display:grid;gap:10px;padding:20px}#s4dlg h2{margin:0;font:700 18px system-ui,sans-serif;color:#002F5F}#s4dlg p{margin:0;line-height:1.45}#s4dlg label{display:grid;gap:4px;font-weight:600;font-size:12px}#s4dlg input{font:400 15px system-ui,sans-serif;border:1px solid #9db2c9;border-radius:9px;padding:9px 11px;min-width:0}#s4dlg .s4go{background:#0D96D6;color:#fff;padding:10px 14px}#s4dlg .s4link{background:none;color:#0a6fa3;padding:2px 0;text-align:left;text-decoration:underline;border-radius:0}#s4dlg .s4msg{color:#a3261d;min-height:1.2em;font-size:13px}#s4dlg .s4code{letter-spacing:.35em;font-size:20px;text-align:center}'
+      + '#s4mewrap{position:relative;display:inline-flex}#s4mewrap.s4float{position:fixed;top:12px;right:12px;z-index:50}#s4me{width:36px;height:36px;border-radius:50%;border:2px solid #fff;background:#002F5F;color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,20,45,.3)}#s4me:hover,#s4me:focus-visible{background:#0064D2;outline:0}'
+      + '#s4menu{position:absolute;top:44px;right:0;z-index:60;min-width:220px;max-width:min(300px,calc(100vw - 24px));display:grid;gap:6px;padding:12px;background:#fff;color:#0b2540;border-radius:12px;box-shadow:0 12px 36px rgba(0,20,45,.35);font:400 13px system-ui,sans-serif;text-align:left}#s4menu[hidden]{display:none}#s4menu b{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#0064D2}#s4menu span{overflow-wrap:anywhere}#s4menu button{font:600 13px system-ui,sans-serif;border:1px solid #c9d6e6;border-radius:8px;padding:8px 10px;background:#fff;color:#002F5F;cursor:pointer;margin-top:4px}#s4menu button:hover{background:#eef4fb}'
       + (partner ? '' : '#pfDoor{display:none !important}');
     document.head.appendChild(css);
     const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props || {}); n.append(...kids); return n; };
@@ -210,9 +212,21 @@
     if (session) {
       window.__s4email = session.user.email || '';
       const phoneOk = !!session.user.phone_confirmed_at;
-      bar.append(el('span', { textContent: (partner ? 'Partner · ' : 'Member · ') + session.user.email + (phoneOk ? ' · cell verified' : '') }));
-      if (sms !== 'off' && !phoneOk) bar.append(el('button', { type: 'button', textContent: 'Verify cell', onclick: phoneStep }));
-      bar.append(el('button', { type: 'button', textContent: 'Sign out', onclick: () => sb.auth.signOut() }));
+      /* Signed in: no bar. A profile circle sits with the buttons at the top right and opens a small menu. */
+      bar.remove(); document.addEventListener('DOMContentLoaded', () => bar.remove());
+      const who = el('button', { type: 'button', id: 's4me', title: 'Your account', textContent: (session.user.email || '?').trim().charAt(0).toUpperCase() });
+      who.setAttribute('aria-haspopup', 'true'); who.setAttribute('aria-expanded', 'false'); who.setAttribute('aria-label', 'Your account');
+      const menu = el('div', { id: 's4menu', hidden: true },
+        el('b', { textContent: partner ? 'Partner' : 'Member' }), el('span', { textContent: session.user.email + (phoneOk ? ' · cell verified' : '') }));
+      if (sms !== 'off' && !phoneOk) menu.append(el('button', { type: 'button', textContent: 'Verify cell', onclick: () => { menu.hidden = true; phoneStep(); } }));
+      menu.append(el('button', { type: 'button', textContent: 'Sign out', onclick: () => sb.auth.signOut() }));
+      const wrap = el('div', { id: 's4mewrap' }, who, menu);
+      const toggle = (on) => { menu.hidden = !on; who.setAttribute('aria-expanded', String(on)); };
+      who.onclick = (e) => { e.stopPropagation(); toggle(menu.hidden); };
+      document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) toggle(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggle(false); });
+      const place = () => { const top = document.querySelector('.topr'); if (top) top.appendChild(wrap); else { wrap.classList.add('s4float'); document.body.appendChild(wrap); } };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', place); else place();
       let pending = false; try { pending = localStorage.getItem('s4newpass') === '1'; } catch (err) { /* private window */ }
       const open = () => pending ? newPass() : (sms === 'required' && !phoneOk ? phoneStep() : null);
       if (document.body) open(); else document.addEventListener('DOMContentLoaded', open);
