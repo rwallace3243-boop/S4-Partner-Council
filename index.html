@@ -43,7 +43,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16p
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
 .wrap{max-width:1120px;margin:0 auto}
 .board{display:flex;flex-direction:column}
-.col-c{order:0}.col-l{order:1}.col-r{order:2}
+.col-l{order:0}.col-c{order:1}.col-r{order:2}
 @media (min-width:1280px){
   .wrap{max-width:1880px}
   .board{display:grid;grid-template-columns:minmax(300px,370px) minmax(0,1fr) minmax(340px,460px);gap:18px;align-items:start}
@@ -751,6 +751,14 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
 @media (max-width:980px){.archgrid{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.archsvg .ae.on{animation:none}}
 .ld-bub.b1{top:4%}
+.starthd{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px}.starthd b{font-family:var(--display);font-size:15px;color:var(--ink)}
+.startbadge{background:#F26B21;color:#fff;font-family:var(--display);font-weight:800;font-size:16px;letter-spacing:.06em;text-transform:uppercase;padding:8px 16px;border-radius:999px;box-shadow:0 6px 18px rgba(242,107,33,.4)}
+.stepn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#002F5F;color:#fff;font-weight:800;font-size:15px;margin-right:8px;vertical-align:middle}
+.role-lab{font-size:17px !important}.role-lab.steplab{margin-top:14px}.role-sel{font-size:17px !important;border:2px solid #0066CC !important;padding:13px 12px !important}
+.picker.start{border:3px solid #F26B21;border-radius:16px;padding:14px;animation:startglow 1.8s ease-in-out infinite}
+.picker.start .startbadge{animation:startpop 1.8s ease-in-out infinite}
+@keyframes startglow{0%,100%{box-shadow:0 0 0 0 rgba(242,107,33,.45)}50%{box-shadow:0 0 0 12px rgba(242,107,33,0)}}@keyframes startpop{50%{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){.picker.start,.picker.start .startbadge{animation:none}}
 </style>
 
 <div class="wrap">
@@ -781,17 +789,18 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
 
   <div class="board">
   <div class="col-l" id="colL">
-  <section class="picker" aria-label="Top questions by role">
-    <div class="eyebrow">Research-based · top issues by role</div>
-    <label class="role-lab" for="roleSel">Your role or title</label>
+  <section class="picker start" id="picker" aria-label="Start here: pick your role and your situation">
+    <div class="starthd"><span class="startbadge">Start here</span><b>Two clicks and the council is working on it</b></div>
+    <label class="role-lab" for="roleSel"><span class="stepn">1</span>Pick your role or title</label>
     <select class="role-sel" id="roleSel"></select>
     <form class="crole" id="cRole" hidden><label for="cRoleT">Your role or title</label><input id="cRoleT" maxlength="80" autocomplete="organization-title" placeholder="For example: Head of Claims Operations">
       <label for="cRoleI">Your industry</label><input id="cRoleI" maxlength="80" placeholder="For example: Regional health insurer">
       <button class="btn" type="submit" id="cRoleGo">Find my hot topics</button><p class="trendmsg" id="cRoleMsg" role="status"></p></form>
     <p class="role-story" id="roleStory"></p>
     <p class="role-src" id="roleSrc"></p>
+    <div class="role-lab steplab"><span class="stepn">2</span>Pick your situation. Click one and the council starts</div>
     <div class="role-qs" id="roleQs"></div>
-    <form class="ownq" id="ownQ"><label for="ownText">Or enter your own question</label>
+    <form class="ownq" id="ownQ"><label for="ownText">Or type your own situation or question</label>
       <div class="ownrow"><textarea id="ownText" rows="2" maxlength="1500" placeholder="Type your question, then press Enter"></textarea><button class="btn" type="submit">Ask</button></div></form>
     <div class="trendbox"><button type="button" class="trendbtn" id="trendBtn"><span class="tdot"></span>Refresh trends now</button>
       <p class="trendmsg" id="trendMsg" role="status">Trends refresh by themselves every time this page opens or the role changes.</p>
@@ -1879,7 +1888,7 @@ document.addEventListener('submit', async e=>{ if(e.target.id !== 'oqForm') retu
   renderRec(); openOnePager(); const m = opDlg.querySelector('#oqDone'); if(m) m.scrollIntoView({block:'center'}); setTimeout(revealNext, 60); });
 async function run(){ if(running || stopFlag) return; try{ await run0(); }catch(e){ if(e !== CANCEL) throw e; } finally{ busyPaint(); } }
 async function run0(){
-  running = true; fast = false; busyPaint();
+  running = true; fast = false; busyPaint(); { const pk = document.getElementById('picker'); if(pk) pk.classList.remove('start'); }
   audioInit();
   const q = $('#q').value.trim(), sample = SAMPLE_Q;
   if(!q){ running = false; $('#hint').textContent = 'Type what is happening in your organization first.'; return; }
@@ -3451,6 +3460,7 @@ pfDlg.addEventListener('click', e=>{ if(PF.view !== 'arch') return; const tb = e
   const li = e.target.closest('[data-ast]'); if(li){ ARCH.play = false; pfDlg.querySelector('#archPlay').textContent = 'Play'; archStop(); archStep(+li.dataset.ast); } });
 pfDlg.addEventListener('close', archStop);
 const BUILDS = [
+  {n:41, d:'28 Nov 2026', t:'An obvious place to start', c:['The role panel is now a glowing orange Start here box with two numbered steps: pick your role, then pick your situation','The glow stops once your first question is with the council','On phones and smaller screens the Start here box now comes first, above the boardroom']},
   {n:40, d:'28 Nov 2026', t:'Landing page and solution architecture', c:['New Synergies4 landing page: signed-out visitors to the member site see it first, with sign-up, sign-in and a look-around option. About the council in the footer reopens it','Partners Only has a new Solution architecture page: one landscape picture of every platform and service the council runs on','Pick one of seven use cases and the picture plays it step by step, showing where logins, questions, scores, feedback, emails and files travel']},
   {n:39, d:'28 Nov 2026', t:'The council emails the partners itself', c:['On the member site, when a partner requests feedback, every other partner gets an email from the council straight away','When a partner gives feedback, the receiver gets an email saying a gift is waiting. The email never contains the feedback itself','A notice at the top confirms how many partners were emailed']},
   {n:38, d:'28 Nov 2026', t:'You can see when your entries are saved', c:['Every time something you tick, type or upload is stored, a notice at the top of the screen says Saving, then turns green and says Saved','If a save fails, the notice turns red and says so, so you never have to guess','In the Partners Only room, everything you type or edit is now in much bigger text, including the suggested actions in a gift walk-through']},
