@@ -759,6 +759,7 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
 .picker.start .startbadge{animation:startpop 1.8s ease-in-out infinite}
 @keyframes startglow{0%,100%{box-shadow:0 0 0 0 rgba(242,107,33,.45)}50%{box-shadow:0 0 0 12px rgba(242,107,33,0)}}@keyframes startpop{50%{transform:scale(1.07)}}
 @media (prefers-reduced-motion:reduce){.picker.start,.picker.start .startbadge{animation:none}}
+.dlgclose{margin-left:auto}
 </style>
 
 <div class="wrap">
@@ -2410,7 +2411,7 @@ function onePagerHTML(){ const scn = SCN, r = scn.rec, ans = lastAns, hasGuest =
    <textarea id="opText" maxlength="4000" placeholder="What is right, what is wrong, what is missing, and what you would tell this person instead."></textarea>
    <div class="krow"><button class="btn" type="submit" id="opSave">Save feedback</button><span id="opMsg" role="status"></span></div></form>`
    : `<p class="kempty">${K.db ? 'Saving feedback needs Contributor access to this page.' : 'Open the page signed in to Claude to save feedback.'}</p>`}</div>
-  <div class="opfoot"><button class="btn" type="button" id="opDl" ${CAP.dl?'':'hidden'}>Download PDF</button><button class="btn ghost" type="button" id="opCopy">Copy as text</button><button class="btn ghost" type="button" id="opReport">Read the council report</button><span id="opDlMsg" role="status"></span></div>
+  <div class="opfoot"><button class="btn" type="button" id="opDl" ${CAP.dl?'':'hidden'}>Download PDF</button><button class="btn ghost" type="button" id="opCopy">Copy as text</button><button class="btn ghost" type="button" id="opReport">Read the council report</button><span id="opDlMsg" role="status"></span><button class="btn ghost dlgclose" type="button">Close</button></div>
   </div></div>`; }
 const opIsPartner = () => !!(window.__s4partner || (!window.__standalone && (PF.owner || pfMySeat())));
 /* Which partner is signed in: their confirmed seat here, or their partner email on the member site. */
@@ -3303,9 +3304,10 @@ function meHTML(){ const d = ME.doc || {}, has = !!d.resumeText, me = opMe();
   <div class="krow"><input type="file" id="meFile" accept=".pdf,.docx,.txt,.md,.rtf,.html,.htm,application/pdf,text/plain" hidden><button class="btn" type="button" id="meUp">${has ? 'Replace my resume' : 'Upload my resume'}</button>${has ? '<button class="btn ghost" type="button" id="meDel">Remove it</button>' : ''}<span id="meMsg" role="status"></span></div>
   <h3>My knowledge report</h3>
   <p class="kintro">A Synergies4 branded PDF that sums up what you know and have shown about AI and business, drawn from your own questions, scores, feedback and resume. Made for your job search and resume. Only you can create yours.</p>
-  <div class="krow"><button class="btn" type="button" id="meKr">Create my knowledge report</button><span id="meKrMsg" role="status"></span></div></div>`; }
+  <div class="krow"><button class="btn" type="button" id="meKr">Create my knowledge report</button><span id="meKrMsg" role="status"></span><button class="btn ghost dlgclose" type="button">Close</button></div></div>`; }
 async function openMe(){ if(!meDlg.open){ meDlg.innerHTML = `<div class="bd"><p class="kempty">Opening your profile…</p></div>`; meDlg.showModal(); } await meLoad(); meDlg.innerHTML = meHTML(); }
 window.s4OpenProfile = openMe;
+document.addEventListener('click', e=>{ const b = e.target.closest('.dlgclose'); if(b){ const d = b.closest('dialog'); if(d) d.close(); } });
 document.addEventListener('click', e=>{ if(e.target.closest('#meDoor')) openMe(); });
 meDlg.addEventListener('change', async e=>{ if(e.target.id === 'meName'){ ME.doc.name = e.target.value.replace(/\s+/g,' ').trim().slice(0,80); meSave(); return; }
   if(e.target.id !== 'meFile') return; const file = e.target.files && e.target.files[0], msg = meDlg.querySelector('#meMsg'), btn = meDlg.querySelector('#meUp'); if(!file || ME.busy) return;
@@ -3460,7 +3462,7 @@ pfDlg.addEventListener('click', e=>{ if(PF.view !== 'arch') return; const tb = e
   const li = e.target.closest('[data-ast]'); if(li){ ARCH.play = false; pfDlg.querySelector('#archPlay').textContent = 'Play'; archStop(); archStep(+li.dataset.ast); } });
 pfDlg.addEventListener('close', archStop);
 const BUILDS = [
-  {n:41, d:'28 Nov 2026', t:'An obvious place to start', c:['The role panel is now a glowing orange Start here box with two numbered steps: pick your role, then pick your situation','The glow stops once your first question is with the council','On phones and smaller screens the Start here box now comes first, above the boardroom']},
+  {n:41, d:'28 Nov 2026', t:'An obvious place to start', c:['The role panel is now a glowing orange Start here box with two numbered steps: pick your role, then pick your situation','The glow stops once your first question is with the council','On phones and smaller screens the Start here box now comes first, above the boardroom','The one-pager and My profile now have a Close button at the bottom right']},
   {n:40, d:'28 Nov 2026', t:'Landing page and solution architecture', c:['New Synergies4 landing page: signed-out visitors to the member site see it first, with sign-up, sign-in and a look-around option. About the council in the footer reopens it','Partners Only has a new Solution architecture page: one landscape picture of every platform and service the council runs on','Pick one of seven use cases and the picture plays it step by step, showing where logins, questions, scores, feedback, emails and files travel']},
   {n:39, d:'28 Nov 2026', t:'The council emails the partners itself', c:['On the member site, when a partner requests feedback, every other partner gets an email from the council straight away','When a partner gives feedback, the receiver gets an email saying a gift is waiting. The email never contains the feedback itself','A notice at the top confirms how many partners were emailed']},
   {n:38, d:'28 Nov 2026', t:'You can see when your entries are saved', c:['Every time something you tick, type or upload is stored, a notice at the top of the screen says Saving, then turns green and says Saved','If a save fails, the notice turns red and says so, so you never have to guess','In the Partners Only room, everything you type or edit is now in much bigger text, including the suggested actions in a gift walk-through']},
