@@ -683,6 +683,7 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
 .round .res{padding:10px 14px;border-top:1px solid var(--line);background:var(--accent-soft);font-size:14px;line-height:1.5}
 .round .res b{color:var(--accent)}
 
+.doors.two{grid-template-columns:repeat(2,minmax(0,1fr))}@media (max-width:560px){.doors.two{grid-template-columns:1fr}}.morewrap{margin-top:14px}.morewrap summary{cursor:pointer;color:var(--muted);font-size:14px}.morewrap .more{margin-top:8px}
 </style>
 
 <div class="wrap">
@@ -1195,16 +1196,15 @@ const REC = `<div class="rec"><div class="eyebrow">Synergies4 recommends</div><h
 <div class="meta"><div><b>All five twins agree</b><br>The root issue is that nobody has decided what matters. Reporting tools come second.</div>
 <div><b>Open questions for you</b><ul><li>Who makes the final priority call today?</li><li>Where does your project data live, and who owns it?</li></ul></div></div>
 <p class="gov">Basis: 5 views labeled inferred, drawn from the partners' Draft 1.0 twin profiles. None has been partner reviewed or approved yet.</p></div>`;
-const DOORS = `<p style="margin:0">Luma: <i>"Want to see what this looks like on your own portfolio?"</i></p>
-<div class="doors">
-<button class="door" data-door="try" type="button"><div class="k">Product</div><b>Start the PMO Discovery Workbench</b><span>Map your own portfolio in a guided session.</span></button>
-<button class="door" data-door="demo" type="button"><div class="k">Demo</div><b>Watch a short demo</b><span>See the Workbench on a sample portfolio.</span></button>
-<button class="door" data-door="human" type="button"><div class="k">Human</div><b>Talk with a Synergies4 partner</b><span>Discuss this with the real team.</span></button>
+const DOORS = `<p style="margin:0">Luma: <i>"Would you like to take this further with the real team?"</i></p>
+<div class="doors two">
+<button class="door" data-door="human" type="button"><div class="k">Discuss</div><b>Talk this through with a partner</b><span>Discuss this recommendation with the real Synergies4 team.</span></button>
+<button class="door" data-door="try" type="button"><div class="k">Proposal</div><b>Get a proposal</b><span>A consulting, coaching or mentoring engagement for dedicated guidance and a sounding board.</span></button>
 </div><div id="doorResult"></div>`;
 function doorResult(kind){
   const r = $('#doorResult');
   document.querySelectorAll('.door').forEach(d=>d.classList.toggle('picked', d.dataset.door===kind));
-  if(kind==='try'){ r.innerHTML = `<div class="result"><b>Next: ${prod}.</b> The council has drafted a scope from your session. <button type="button" class="pill" id="scopeOpen">Open the draft scope</button></div>`; openScope(); }
+  if(kind==='try'){ r.innerHTML = `<div class="result"><b>Your proposal.</b> The council has drafted a consulting, coaching or mentoring engagement from your session. <button type="button" class="pill" id="scopeOpen">Open the draft proposal</button></div>`; openScope(); }
   if(kind==='demo') r.innerHTML = `<div class="result"><b>Next: guided demo.</b> Luma would open the Workbench demo on a sample portfolio that resembles yours. <i>(Prototype: not connected.)</i></div>`;
   if(kind==='human') r.innerHTML = `<div class="result"><b>Who would you like to talk with?</b> Luma passes along the full council session so nobody starts from zero.
   <div class="row" role="group" aria-label="Choose a partner">${SEAT_ORDER.filter(id=>!PARTNERS[id].guest).map(id=>`<button class="pill" type="button" data-p="${PARTNERS[id].name}" aria-pressed="false">${PARTNERS[id].name}</button>`).join('')}<button class="pill" type="button" data-p="whoever fits best" aria-pressed="false">Whoever fits best</button></div><div id="pickNote"></div></div>`;
@@ -1317,17 +1317,16 @@ function recHTML(scn, ans){ const r = scn.rec;
   <div class="meta">${r.agree?`<div><b>${scn.views.some(v=>PARTNERS[v.id]&&PARTNERS[v.id].guest)?'The whole table agrees':'All five twins agree'}</b><br>${esc(r.agree)}</div>`:''}${r.open.length?`<div><b>Open questions for you</b><ul>${r.open.map(o=>`<li>${esc(o)}</li>`).join('')}</ul><button class="linkbtn" type="button" id="opOpen2">Answer these to sharpen the recommendation</button></div>`:''}</div>
   ${ans?`<p class="gov" style="color:var(--ink)"><b>Using your answer:</b> ${esc(ans.note)}</p>`:''}
   <p class="gov">Basis: ${scn.views.length} views labeled inferred, drawn from the partners' Draft 1.0 twin profiles${(scn===SAMPLE||scn.fromSample)?'':'. Each view was written live by that twin\'s own AI agent, and Coach Luma drew this recommendation from what they said'}. None has been partner reviewed or approved yet.</p></div>`; }
-function doorsHTML(scn){ const consult = scn.product==='Consulting engagement';
-  return `<p style="margin:0">Luma: <i>"Want to see what this looks like for your own situation?"</i></p>
-  <div class="doors">
-  <button class="door" data-door="try" type="button"><div class="k">${consult?'Engagement':'Product'}</div><b>${consult?'Scope a consulting engagement':'Start '+esc(scn.product)}</b><span>${esc(scn.productLine)}</span></button>
-  <button class="door" data-door="demo" type="button"><div class="k">Demo</div><b>Watch a short demo</b><span>See how Synergies4 handles a case like yours.</span></button>
-  <button class="door" data-door="human" type="button"><div class="k">Human</div><b>Talk with a Synergies4 partner</b><span>Discuss this with the real team.</span></button>
+function doorsHTML(scn){
+  return `<p style="margin:0">Luma: <i>"Would you like to take this further with the real team?"</i></p>
+  <div class="doors two">
+  <button class="door" data-door="human" type="button"><div class="k">Discuss</div><b>Talk this through with a partner</b><span>Discuss this recommendation with the real Synergies4 team.</span></button>
+  <button class="door" data-door="try" type="button"><div class="k">Proposal</div><b>Get a proposal</b><span>A consulting, coaching or mentoring engagement for dedicated guidance, advice and a sounding board.</span></button>
   </div><div id="doorResult"></div>`; }
 function doorResult(kind){
   const r = $('#doorResult'), prod = esc(SCN.product);
   document.querySelectorAll('.door').forEach(d=>d.classList.toggle('picked', d.dataset.door===kind));
-  if(kind==='try'){ r.innerHTML = `<div class="result"><b>Next: ${prod}.</b> The council has drafted a scope from your session. <button type="button" class="pill" id="scopeOpen">Open the draft scope</button></div>`; openScope(); }
+  if(kind==='try'){ r.innerHTML = `<div class="result"><b>Your proposal.</b> The council has drafted a consulting, coaching or mentoring engagement from your session. <button type="button" class="pill" id="scopeOpen">Open the draft proposal</button></div>`; openScope(); }
   if(kind==='demo') r.innerHTML = `<div class="result"><b>Next: guided demo.</b> Luma would open a demo built around a situation that resembles yours. <i>(Prototype: not connected.)</i></div>`;
   if(kind==='human') r.innerHTML = `<div class="result"><b>Who would you like to talk with?</b> Luma passes along the full council session so nobody starts from zero.
   <div class="row" role="group" aria-label="Choose a partner">${SEAT_ORDER.filter(id=>!PARTNERS[id].guest).map(id=>`<button class="pill" type="button" data-p="${esc(PARTNERS[id].name)}" aria-pressed="false">${esc(PARTNERS[id].name)}</button>`).join('')}<button class="pill" type="button" data-p="whoever fits best" aria-pressed="false">Whoever fits best</button></div><div id="pickNote"></div></div>`;
@@ -1704,11 +1703,11 @@ function renderRec(){ const scn = SCN; if(!scn || !scn.rec) return;
   $('#s4').innerHTML = opOpenBtn() + recHTML(scn, lastAns) + agreeBlock('rec', scn.rec.headline) + (nextShown ? humanBlock() : `<div class="nextgate"><button class="btn ghost" type="button" id="nextGo">I have read it. What can I do next?</button></div>`); }
 function revealNext(){ const scn = SCN; if(nextShown || running || !scn || !scn.rec) return; nextShown = true;
   const g = document.querySelector('#s4 .nextgate'); if(g) g.outerHTML = humanBlock();
-  $('#s5').innerHTML = doorsHTML(scn) + `<div class="more"><label for="more">Not quite your situation? Share more and have the council reconsider.</label>
-    <textarea id="more" placeholder="For example: we are a 400-person insurer, budget is fixed this year, and the sponsor is new."></textarea>
-    <button class="btn" id="reconsider" type="button">Have the council reconsider</button></div>`;
+  $('#s5').innerHTML = doorsHTML(scn) + `<details class="morewrap"><summary>Not quite your situation? Add detail and have the council reconsider.</summary><div class="more">
+    <textarea id="more" aria-label="More about your situation" placeholder="For example: we are a 400-person insurer, budget is fixed this year, and the sponsor is new."></textarea>
+    <button class="btn" id="reconsider" type="button">Have the council reconsider</button></div></details>`;
   $('#hint').textContent = 'Choose a next step below, or put another question on the table.';
-  lumaSpeak("Where would you like to go next? You can " + (scn.product==='Consulting engagement' ? 'scope an engagement' : 'try ' + scn.product) + ", watch a demo, or talk with a partner.", "Where would you like to go next?").catch(()=>{}); }
+  lumaSpeak("Would you like to take this further? You can talk it through with a partner, or get a proposal for a consulting, coaching or mentoring engagement.", "Would you like to take this further?").catch(()=>{}); }
 document.addEventListener('click', e=>{ if(e.target.closest('#nextGo, #s4 .acheck, #onepager .acheck, #onepager .opfoot button, #rpOpen')) setTimeout(revealNext, 60); });
 /* The visitor answers the open questions inside the one-pager and the recommendation is updated. */
 document.addEventListener('submit', async e=>{ if(e.target.id !== 'oqForm') return; e.preventDefault(); const f = e.target, scn = SCN, msg = f.querySelector('#oqMsg'), btn = f.querySelector('#oqGo');
@@ -3001,6 +3000,7 @@ $('#invForm').addEventListener('submit', async e=>{ e.preventDefault(); const ms
 $('#inviteTile').addEventListener('click',()=>{ renderBench(); $('#gMsg').textContent=''; invite.showModal(); });
 /* ---------- Build history ---------- */
 const BUILDS = [
+  {n:35, d:'28 Nov 2026', t:'Two clear next steps', c:['After the recommendation there are now only two next steps: talk it through with a partner, or get a proposal for a consulting, coaching or mentoring engagement','The demo option is removed','Adding detail to have the council reconsider is tucked into one small line']},
   {n:34, d:'28 Nov 2026', t:'Solopreneur, and your own role and industry', c:['New role in the list: Solopreneur, with six top challenges covering being the bottleneck, uneven income, selling hours, AI tools, focus and working alone','New last choice in the role list: type your own role and industry, and the page researches your five hottest topics and lists them to click','On the member site the Partners Only room opens straight away for a signed-in partner; no "which partner are you" step']},
   {n:33, d:'28 Nov 2026', t:'Simpler feedback on the recommendation', c:['The one-pager has one Agree / Not quite, not two','Choosing Not quite opens a short optional box to say what falls short; no name to pick','Save feedback is a clear orange button, and the feedback box is marked optional']},
   {n:32, d:'28 Nov 2026', t:'Each twin is its own AI agent, Luma moderates', c:['In a live session every twin is now a separate AI agent that answers on its own, then responds to what the others actually said','Coach Luma moderates for real: she puts one twin\'s point to the table, hears every response, and carries forward the one that moves the discussion furthest','The debate panel shows each round: the point, every response, Luma\'s pick and why','Partner tiles moved onto the boardroom picture, each marked as an AI agent; the room is slightly smaller','Coach Luma now asks up to three blunt questions, one at a time, and stops when she knows enough','Recommendations must be specific and actionable: who does what by when, in the visitor\'s own terms','After the recommendation the page pauses; next-step options appear only after the visitor acts','Open questions can be answered inside the one-pager, and the recommendation updates with the answers','Members can now save feedback on a recommendation; it goes to the partners\' records','A signed-in partner sees the advice their own twin gave, can agree or not, and give feedback without choosing their name']},
