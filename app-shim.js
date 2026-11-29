@@ -75,7 +75,7 @@
       const prompt = typeof input === 'string' ? input : (input || []).map(m => m.content).join('\n\n');
       const { data } = await sb.auth.getSession(); const token = data && data.session && data.session.access_token;
       if (!token) throw Object.assign(new Error('sign in first'), { code: 'not_granted' });
-      const res = await fetch('/api/council', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ prompt, web: !!(opts && opts.web) }) });
+      const res = await fetch('/api/council', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ prompt, web: !!(opts && opts.web), tier: opts && opts.modelTier === 'quick' ? 'quick' : 'default' }) });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw Object.assign(new Error(body.message || 'council unavailable'), { code: body.code === 'rate_limited' ? 'rate_limited' : body.code === 'not_signed_in' ? 'not_granted' : 'unavailable' });
       if (body.code === 'refused') throw Object.assign(new Error('declined'), { code: 'unavailable' });
@@ -121,6 +121,7 @@
   /* ----- sign-in: email + password, email verified by a 6-digit code, optional text code ----- */
   ready.then(({ sb, session, profile, cfg }) => {
     const partner = !!profile && (profile.role === 'partner' || profile.role === 'owner');
+    window.__s4partner = partner;
     const sms = (cfg && cfg.smsVerify) || 'off';
     const css = document.createElement('style');
     css.textContent = '#s4auth{position:fixed;right:12px;bottom:12px;z-index:50;display:flex;gap:8px;align-items:center;background:#002F5F;color:#fff;border-radius:999px;padding:7px 8px 7px 14px;font:600 13px system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,20,45,.35)}#s4auth button,#s4dlg button{font:600 13px system-ui,sans-serif;border:0;border-radius:999px;padding:8px 14px;background:#fff;color:#002F5F;cursor:pointer}'

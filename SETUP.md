@@ -30,7 +30,8 @@ Nothing here is live until the three accounts below exist and the steps are done
    | `SUPABASE_ANON_KEY` | same page, "anon public" key |
    | `SUPABASE_SERVICE_ROLE_KEY` | same page, "service_role" key. Secret, never share it |
    | `ANTHROPIC_API_KEY` | the key from step 3. Secret |
-   | `DAILY_LIMIT` | optional. Claude calls per member per day, default 60 (one council session uses several) |
+   | `DAILY_LIMIT` | optional. Claude calls per member per day, default 400. One live session is about 20 calls, because every twin is its own AI agent |
+   | `COUNCIL_FAST_MODEL` | optional. Model for Coach Luma's short moderating calls. Default `claude-sonnet-5-5` |
    | `COUNCIL_MODEL` | optional. Default `claude-opus-5-5` |
    | `COUNCIL_EFFORT` | optional. Default `medium` |
    | `WEB_SEARCHES` | optional. Web searches allowed per trend refresh, default 5 |

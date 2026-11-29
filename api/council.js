@@ -6,7 +6,9 @@ import { createClient } from "@supabase/supabase-js";
 
 const MODEL = process.env.COUNCIL_MODEL || "claude-opus-5-5";
 const EFFORT = process.env.COUNCIL_EFFORT || "medium";
-const DAILY_LIMIT = Number(process.env.DAILY_LIMIT || 60); // Claude calls per member per day
+const FAST_MODEL = process.env.COUNCIL_FAST_MODEL || "claude-sonnet-5-5"; // short moderator calls
+// A live session is about 20 separate calls: one per twin, one per reaction, and Coach Luma's moderating calls.
+const DAILY_LIMIT = Number(process.env.DAILY_LIMIT || 400); // Claude calls per member per day
 const MAX_PROMPT_CHARS = 80000;
 const WEB_SEARCHES = Number(process.env.WEB_SEARCHES || 5); // searches allowed per trend refresh
 
@@ -40,13 +42,14 @@ export default async function handler(req, res) {
   try {
     // Trend research asks for live web search. Claude runs the searches on Anthropic's side.
     const tools = req.body?.web === true ? [{ type: "web_search_20260209", name: "web_search", max_uses: WEB_SEARCHES }] : undefined;
+    const quick = req.body?.tier === "quick" && !tools;
     const messages = [{ role: "user", content: prompt }];
     let message;
     for (let round = 0; round < 4; round++) {
       const stream = anthropic.beta.messages.stream({
-        model: MODEL,
+        model: quick ? FAST_MODEL : MODEL,
         max_tokens: 16000,
-        output_config: { effort: EFFORT },
+        output_config: { effort: quick ? "low" : EFFORT },
         // If Claude's safety checks decline a request, let the API retry on its default fallback model.
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
