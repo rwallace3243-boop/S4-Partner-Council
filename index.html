@@ -1434,6 +1434,7 @@ function saveShow(state){ let d = SaveUI.el; if(!d){ d = SaveUI.el = document.cr
   const dl = [...document.querySelectorAll('dialog[open]')].filter(x=>{ try{ return x.matches(':modal'); }catch(e){ return true; } }), host = dl[dl.length-1] || document.body; if(d.parentNode !== host) host.appendChild(d);
   d.className = state; d.textContent = state==='saving' ? 'Saving…' : state==='saved' ? '✓ Saved to your ' + (window.__standalone ? 'account' : 'council records') : '! Not saved. Please try again.';
   d.hidden = false; clearTimeout(SaveUI.t); if(state !== 'saving') SaveUI.t = setTimeout(()=>{ d.hidden = true; }, state==='saved' ? 2600 : 7000); }
+function pillSay(text, cls){ saveShow(cls || 'saved'); const d = SaveUI.el; d.textContent = text; clearTimeout(SaveUI.t); if(cls !== 'saving') SaveUI.t = setTimeout(()=>{ d.hidden = true; }, 6000); }
 function saveTrack(col, p){ if(SAVE_QUIET.test(String(col).split('/')[0]) || !p || !p.then) return p; SaveUI.n++; saveShow('saving');
   p.then(()=>{ if(--SaveUI.n <= 0){ SaveUI.n = 0; saveShow('saved'); } }, ()=>{ SaveUI.n = Math.max(0, SaveUI.n-1); saveShow('failed'); }); return p; }
 function saveWrap(db){ if(!db) return db;
@@ -2568,7 +2569,7 @@ function pfRoomHTML(){ const me = pfMe(), seat = pfMySeat();
   ${PF.owner ? pfPendingHTML() : ''}
   <div class="pfcards">${PIDS.map(id=>{ const mine = id===me, owe = pfOwes(me,id), req = pfReqs().find(r=>r.partner===id), sh = pfShared(id), seated = pfSeats().some(s=>s.partner===id && s.ok);
     return `<div class="pfcard ${mine?'mine':''}"><img src="${FACES[id]}" alt=""><b>${esc(PARTNERS[id].name)}${mine?' (you)':''}</b><span>${esc(PARTNERS[id].title)}${seated?'':' · not signed in yet'}</span>${pfFreshPill(id)}
-      ${mine ? `${req ? `<div class="pfreq">Feedback requested ${esc(kDate(req.ts))}</div><a class="pfbtn ghost" target="_blank" rel="noopener" href="${esc(pfMailto(me))}">Email the partners</a><button type="button" class="pflink" data-copymail="1">Copy the message</button><button type="button" class="pflink" data-closereq="${esc(req.id)}">Close this request</button>` : `<button type="button" class="pfbtn" data-req="1">Request feedback</button>`}
+      ${mine ? `${req ? `<div class="pfreq">Feedback requested ${esc(kDate(req.ts))}</div>${window.__s4notify ? `<button type="button" class="pfbtn ghost" data-renotify="1">Email the partners again</button>` : `<a class="pfbtn ghost" target="_blank" rel="noopener" href="${esc(pfMailto(me))}">Email the partners</a>`}<button type="button" class="pflink" data-copymail="1">Copy the message</button><button type="button" class="pflink" data-closereq="${esc(req.id)}">Close this request</button>` : `<button type="button" class="pfbtn" data-req="1">Request feedback</button>`}
         <button type="button" class="pfbtn ghost" data-go="mine">My feedback${newN?` · ${newN} new`:''}</button>`
       : `<button type="button" class="pfbtn ${owe?'blink':''}" data-give="${id}">${owe ? `${esc(pfFirst(id))} asked for feedback` : 'Give feedback'}</button>`}
       ${sh.length ? `<details class="pfshared"><summary>Shared by ${esc(pfFirst(id))} (${sh.length})</summary><ul>${sh.map(x=>`<li><i>${esc(PF_TAGS[x.tag]||'Insight')}</i> ${esc(x.text)}</li>`).join('')}</ul></details>` : ''}</div>`; }).join('')}</div>
@@ -2581,6 +2582,12 @@ function pfPendingHTML(){ const ps = pfSeats().filter(s=>!s.ok); if(!ps.length) 
 function pfMailText(me){ return `Hi partners,\n\nI would value your honest feedback: what you see as my strengths, my blind spots, and where my digital twin gets me wrong.\n\nIt takes about five minutes and Coach Luma guides you. Open the Partner Advisory Council page, press "Partners Only", then press the button on my card.\n\n${PAGE_URL}\n\nThank you,\n${pfFirst(me)}`; }
 const PF_DOMAIN = '';
 const pfEmail = id => PF_DOMAIN ? PARTNERS[id].name.trim().toLowerCase().replace(/[^a-z ]/g,'').replace(/ +/g,'.') + '@' + PF_DOMAIN : '';
+/* On the member site the server sends the email itself. Elsewhere the partner sends it from their own mail. */
+async function pfNotify(kind, to){ if(!window.__s4notify) return; pillSay('Sending the email…', 'saving');
+  const local = to && PARTNERS[to] ? PARTNERS[to].name.trim().toLowerCase().replace(/[^a-z ]/g,'').replace(/ +/g,'.') : '';
+  let n = -1; try{ n = await window.__s4notify(kind, local); }catch(e){ n = -1; }
+  if(kind === 'gift') pillSay(n > 0 ? '✓ ' + pfFirst(to) + ' has been emailed' : n === 0 ? pfFirst(to) + ' will see it at next sign-in' : 'Saved. The email could not be sent.', n >= 0 ? 'saved' : 'failed');
+  else pillSay(n > 0 ? '✓ Emailed ' + n + ' partner' + (n===1?'':'s') : n === 0 ? 'No other partner has signed in yet, so nobody was emailed' : '! The email could not be sent', n > 0 ? 'saved' : 'failed'); }
 function pfMailto(me){ return 'mailto:' + PIDS.filter(id=>id!==me).map(pfEmail).filter(Boolean).join(',') + '?subject=' + encodeURIComponent(pfFirst(me)+' is asking for your feedback (Synergies4 Partners Only)') + '&body=' + encodeURIComponent(pfMailText(me)); }
 
 /* ----- the Luma session ----- */
@@ -2652,7 +2659,7 @@ async function pfGive(){ const s = PF.ses, msg = document.getElementById('pfGive
   const sum = document.getElementById('pfSum').value.trim().slice(0,900);
   if(!ins.length){ msg.textContent = 'Keep at least one insight.'; return; }
   s.stage = 'saving'; pfRender(); const ts = Date.now(), uid = (K.me&&K.me.id)||'';
-  try{ const ref = await pfCol().add({kind:'gift', to:s.to, from:s.from, byId:uid, ts, summary:sum, insights:ins, qa:(s.qa||[]).map(x=>({tag:x.tag, q:x.q.slice(0,260), a:x.a.slice(0,1500)})), seen:false, reply:''}); s.giftId = ref && ref.id; hLog('event',{ev:'gift', to:s.to, note:ins.length+' insights'}); }
+  try{ const ref = await pfCol().add({kind:'gift', to:s.to, from:s.from, byId:uid, ts, summary:sum, insights:ins, qa:(s.qa||[]).map(x=>({tag:x.tag, q:x.q.slice(0,260), a:x.a.slice(0,1500)})), seen:false, reply:''}); s.giftId = ref && ref.id; hLog('event',{ev:'gift', to:s.to, note:ins.length+' insights'}); pfNotify('gift', s.to); }
   catch(e){ s.stage = 'review'; s.insights = ins; s.summary = sum; pfRender(); const m = document.getElementById('pfGiveMsg'); if(m) m.textContent = 'Could not save just now. Please try again.'; return; }
   /* tune the twin right away: everything except blind spots goes to the shared twin knowledge, dated */
   const notes = ins.filter(x=>x.tag!=='blind').map(x=>({partner:s.to, cat:'peer', tag:x.tag, from:s.from, text:x.text, byName:'', byId:uid, ts, status:'active', question:''}));
@@ -2682,7 +2689,8 @@ pfDlg.addEventListener('click', async e=>{ const t = e.target, me = pfMe(), uid 
   if((b = q('[data-okseat]'))){ const s = PF.docs.find(d=>d.id===b.dataset.okseat); if(!s) return; try{ for(const o of pfSeats().filter(x=>x.partner===s.partner && x.id!==s.id && x.ok)) await pfCol().doc(o.id).update({ok:false}); await pfCol().doc(s.id).update({ok:true, okAt:Date.now()}); hLog('event',{ev:'seat_confirmed', to:s.partner}); }catch(err){} return; }
   if((b = q('[data-noseat]'))){ try{ await pfCol().doc(b.dataset.noseat).delete(); }catch(err){} return; }
   if((b = q('[data-go]'))){ pfStopVoice(); PF.view = b.dataset.go; PF.ses = null; pfRender(); pfDlg.scrollTop = 0; if(PF.view==='mine'){ if(pfNew(pfMe())) hLog('event',{ev:'gift_read'}); pfMarkSeen(); } if(PF.view==='records' && HIST.reqN==null){ try{ K.db.collection('requests').limit(300).get().then(sn=>{ HIST.reqN = (sn.docs||[]).length; if(PF.view==='records') pfRender(); }).catch(()=>{ HIST.reqN = 'stored'; }); }catch(err){} } return; }
-  if(q('[data-req]') && me){ try{ await pfCol().add({kind:'req', partner:me, byId:uid, ts:Date.now(), open:true}); hLog('event',{ev:'request', to:me}); }catch(err){} return; }
+  if(q('[data-req]') && me){ try{ await pfCol().add({kind:'req', partner:me, byId:uid, ts:Date.now(), open:true}); hLog('event',{ev:'request', to:me}); pfNotify('feedback_request'); }catch(err){} return; }
+  if(q('[data-renotify]') && me){ pfNotify('feedback_request'); return; }
   if((b = q('[data-closereq]'))){ try{ await pfCol().doc(b.dataset.closereq).update({open:false}); hLog('event',{ev:'request_closed'}); }catch(err){} return; }
   if(q('[data-copymail]') && me){ const m = document.getElementById('pfMsg'); try{ await navigator.clipboard.writeText(pfMailText(me)); m.textContent = 'Message copied. Paste it into an email to the partners.'; }catch(err){ m.textContent = 'Copy is blocked here. Use Email the partners.'; } return; }
   if((b = q('[data-give]')) && me){ pfStart(b.dataset.give); return; }
@@ -3240,6 +3248,7 @@ meDlg.addEventListener('click', async e=>{
     catch(err){ msg.textContent = err && err.code === 'cancelled' ? 'Stopped.' : 'Could not create the report just now. Please try again.'; }
     btn.disabled = false; } });
 const BUILDS = [
+  {n:39, d:'28 Nov 2026', t:'The council emails the partners itself', c:['On the member site, when a partner requests feedback, every other partner gets an email from the council straight away','When a partner gives feedback, the receiver gets an email saying a gift is waiting. The email never contains the feedback itself','A notice at the top confirms how many partners were emailed']},
   {n:38, d:'28 Nov 2026', t:'You can see when your entries are saved', c:['Every time something you tick, type or upload is stored, a notice at the top of the screen says Saving, then turns green and says Saved','If a save fails, the notice turns red and says so, so you never have to guess','In the Partners Only room, everything you type or edit is now in much bigger text, including the suggested actions in a gift walk-through']},
   {n:37, d:'28 Nov 2026', t:'My profile: resume and knowledge report', c:['New My profile window: on the member site it is in the profile circle at the top right, on the Claude page it is a button at the top','Upload your resume as PDF, Word or text. The file and its full text stay private to you. The council tailors its advice from a short summary','Partners can pass that summary to their digital twin so it knows their background','Create my knowledge report: a Synergies4 branded PDF of what you know and have shown about AI and business, drawn only from your own questions, scores, feedback and resume','The thinking pop-up now always sits in the center of the screen']},
   {n:36, d:'28 Nov 2026', t:'Thinking pop-up, newest on top, score each step', c:['Whenever the AI is working, a pop-up in the center of the screen says what it is doing and how long it has taken','Speed up skips the animation and voice and moves the waiting work to the faster model. Stop cancels the work straight away, including a council session in progress','The session panel always puts the newest question or comment at the top, including the newest of Luma’s questions','Every recommended step in the one-pager has a thumbs up and thumbs down, saved where the partners can see them','You can ask Coach Luma a question about the recommendation or about any single step, and her answer appears right there']},

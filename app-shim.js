@@ -246,6 +246,10 @@
         el('b', { textContent: partner ? 'Partner' : 'Member' }), el('span', { textContent: session.user.email + (phoneOk ? ' · cell verified' : '') }));
       if (sms !== 'off' && !phoneOk) menu.append(el('button', { type: 'button', textContent: 'Verify cell', onclick: () => { menu.hidden = true; phoneStep(); } }));
       menu.append(el('button', { type: 'button', textContent: 'My profile', onclick: () => { menu.hidden = true; if (window.s4OpenProfile) window.s4OpenProfile(); } }));
+      /* Partner emails (a feedback request, a new gift) are sent by the server. Returns how many went out, or -1 if email is not connected. */
+      if (partner) window.__s4notify = async (kind, to) => { const { data } = await sb.auth.getSession(); const token = data && data.session && data.session.access_token; if (!token) return -1;
+        const r = await fetch('/api/notify', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ kind, to: to || '' }) }).catch(() => null);
+        if (!r || !r.ok) return -1; const b = await r.json().catch(() => ({})); return b.sent || 0; };
       /* A member's own files (their resume) live in a private storage folder named after their account. */
       window.__s4upload = async (file) => { const ext = (String(file.name).match(/\.[A-Za-z0-9]{1,6}$/) || [''])[0].toLowerCase(); const path = session.user.id + '/resume-' + Date.now() + ext;
         const { error } = await sb.storage.from('resumes').upload(path, file, { upsert: true, contentType: file.type || 'application/octet-stream' }); if (error) throw error; return path; };
