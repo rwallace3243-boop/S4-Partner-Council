@@ -698,6 +698,59 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
 #savepill[hidden]{display:none}#savepill.saved{background:#1E7A4C}#savepill.failed{background:#B3261E}
 #proom textarea,#proom input:not([type=checkbox]):not([type=radio]),#proom select{font-size:17px !important;line-height:1.45 !important}
 #proom .pfact textarea{min-height:78px !important}#proom .pfact input[type=checkbox]{width:22px;height:22px;margin-top:6px}#proom label{font-size:15.5px}#proom .pfbtn{font-size:16px}#proom .pffine{font-size:14px}#proom .pfin{font-size:16px}
+#landing{position:fixed;inset:0;z-index:900;overflow:auto;background:#031B36;color:#fff;font-family:var(--body,Arial,Helvetica,sans-serif);-webkit-overflow-scrolling:touch}
+#landing[hidden]{display:none}
+#landing h1,#landing h2,#landing h3,#landing .ld-btn,#landing .ld-eye{font-family:var(--display)}
+.ld-top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px clamp(16px,5vw,64px)}
+.ld-logo{height:54px;width:auto}.ld-topr{display:flex;gap:14px;align-items:center}
+.ld-link{background:none;border:0;color:#CFE6FF;font:inherit;font-weight:700;font-size:15px;cursor:pointer;padding:6px 4px}.ld-link.under{text-decoration:underline;margin-top:14px}
+.ld-btn{background:#F26B21;color:#fff;border:2px solid #F26B21;border-radius:999px;padding:15px 28px;font-weight:800;font-size:17px;cursor:pointer;box-shadow:0 10px 30px rgba(242,107,33,.35);transition:transform .15s}
+.ld-btn:hover{transform:translateY(-2px)}.ld-btn.sm{padding:9px 18px;font-size:14px;box-shadow:none}.ld-btn.ghost{background:transparent;border-color:rgba(255,255,255,.55);box-shadow:none}
+.ld-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(20px,4vw,56px);align-items:center;padding:clamp(20px,4vw,48px) clamp(16px,5vw,64px) clamp(40px,6vw,80px);
+  background:radial-gradient(900px 500px at 85% 20%,rgba(0,150,255,.35),transparent 60%),radial-gradient(700px 500px at 0% 100%,rgba(242,107,33,.16),transparent 60%),linear-gradient(160deg,#002F5F 0%,#031B36 70%)}
+.ld-eye{letter-spacing:.14em;text-transform:uppercase;font-size:13px;font-weight:800;color:#7CC4FF;margin-bottom:14px}
+#landing h1{font-size:clamp(32px,4.6vw,60px);line-height:1.08;margin:0 0 18px;font-weight:800;letter-spacing:-.01em}#landing h1 span{color:#FF9A5C}
+.ld-sub{font-size:clamp(16px,1.5vw,20px);line-height:1.55;color:#D6E6F7;max-width:36em;margin:0 0 26px}
+.ld-cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.ld-table{position:relative;aspect-ratio:1/0.82;max-width:560px;width:100%;justify-self:center}
+.ld-oval{position:absolute;left:18%;right:18%;top:26%;bottom:22%;border-radius:50%;background:radial-gradient(circle at 50% 35%,#0B67C2,#003A78 70%);box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 0 0 6px rgba(255,255,255,.08),0 0 0 14px rgba(0,150,255,.12);display:grid;place-items:center;align-content:center;gap:6px;animation:ldglow 5s ease-in-out infinite}
+.ld-oval span{font-size:13px;font-weight:700;color:#CFE6FF}.ld-luma{width:26%;aspect-ratio:1;border-radius:50%;object-fit:cover;border:3px solid #3FC7B8}
+.ld-seat{position:absolute;width:17%;aspect-ratio:1;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 10px 24px rgba(0,0,0,.45);animation:ldbob 6s ease-in-out infinite}
+.ld-seat.s1{left:4%;top:34%}.ld-seat.s2{left:24%;top:4%;animation-delay:-1s}.ld-seat.s3{right:24%;top:4%;animation-delay:-2s}.ld-seat.s4{right:4%;top:34%;animation-delay:-3s}.ld-seat.s5{left:41.5%;bottom:0;animation-delay:-4s}
+.ld-bub{position:absolute;background:#fff;color:#0A1F3C;font-size:13px;font-weight:700;padding:8px 12px;border-radius:14px;box-shadow:0 10px 24px rgba(0,0,0,.35);opacity:0;animation:ldbub 12s ease-in-out infinite;max-width:46%}
+.ld-bub.b1{left:0;top:16%}.ld-bub.b2{right:0;top:18%;animation-delay:4s}.ld-bub.b3{left:26%;bottom:20%;animation-delay:8s;background:#DDF3F0}
+@keyframes ldbob{50%{transform:translateY(-6px)}}@keyframes ldglow{50%{box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 0 0 6px rgba(255,255,255,.1),0 0 0 22px rgba(0,150,255,.2)}}
+@keyframes ldbub{0%,2%{opacity:0;transform:translateY(8px)}6%,28%{opacity:1;transform:none}33%,100%{opacity:0;transform:translateY(-6px)}}
+.ld-band{background:#fff;color:#0A1F3C;padding:clamp(36px,5vw,64px) clamp(16px,5vw,64px)}.ld-band.alt{background:#EDF4FB}
+.ld-band h2,.ld-final h2{font-size:clamp(24px,2.6vw,34px);margin:0 0 24px;font-weight:800;color:#002F5F}
+.ld-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.ld-feats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.ld-steps>div,.ld-feats>div{background:#fff;border:1px solid #D5E2F0;border-radius:18px;padding:22px;box-shadow:0 8px 24px rgba(10,40,90,.06)}
+.ld-steps b{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#F26B21;color:#fff;font-size:18px;font-family:var(--display)}
+.ld-steps h3,.ld-feats h3{margin:12px 0 6px;font-size:19px;color:#002F5F}.ld-feats h3{margin-top:0}.ld-steps p,.ld-feats p{margin:0;font-size:15.5px;line-height:1.55;color:#33475F}
+.ld-feats>div{border-top:4px solid #0066CC}
+.ld-people{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;text-align:center}.ld-people img{width:min(120px,70%);aspect-ratio:1;border-radius:50%;object-fit:cover;border:4px solid #0066CC}
+.ld-people b{display:block;margin-top:10px;font-size:16px;color:#002F5F}.ld-people span{font-size:13.5px;color:#4F627C}
+.ld-final{background:linear-gradient(120deg,#002F5F,#0066CC 70%,#0096FF);padding:clamp(36px,5vw,64px) clamp(16px,5vw,64px);text-align:center}.ld-final h2{color:#fff}.ld-final .ld-cta{justify-content:center}.ld-final p{margin:22px auto 0;font-size:13px;color:#CFE6FF;max-width:44em}
+@media (max-width:900px){.ld-hero{grid-template-columns:minmax(0,1fr)}.ld-feats{grid-template-columns:repeat(2,minmax(0,1fr))}.ld-people{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:600px){.ld-steps,.ld-feats{grid-template-columns:minmax(0,1fr)}.ld-people{grid-template-columns:repeat(2,minmax(0,1fr))}.ld-logo{height:42px}.ld-topr .ld-link{display:none}}
+@media (prefers-reduced-motion:reduce){.ld-seat,.ld-oval,.ld-bub{animation:none}.ld-bub.b3{opacity:1}}
+#proom.wide{width:min(1360px,calc(100vw - 16px));max-width:none}
+.archuc{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.archtab{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer}
+.archtab[aria-selected="true"]{background:#002F5F;border-color:#002F5F;color:#fff}
+.archgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}.archsvg{border:1px solid var(--line);border-radius:14px;background:#F4F8FC;overflow-x:auto}.archsvg svg{display:block;width:100%;min-width:760px;height:auto}
+.archsvg .azone{fill:#E3EEF9;stroke:#B7CDE6;stroke-dasharray:5 5}.archsvg .azl{font:800 12.5px var(--display);letter-spacing:.12em;fill:#4F627C}
+.archsvg .an rect{fill:#fff;stroke:#B7CDE6;stroke-width:1.5;transition:all .3s}.archsvg .an .at{font:800 16.5px var(--display);fill:#002F5F}.archsvg .an .al{font:500 13.5px var(--body,Arial);fill:#33475F}
+.archsvg .an.who rect{fill:#FFF3EA;stroke:#F5B58C}.archsvg .an.data rect{fill:#E9F8F1;stroke:#8CCFAE}.archsvg .an.ai rect{fill:#F1ECFB;stroke:#B9A6E6}.archsvg .an.core rect{fill:#fff;stroke:#0066CC}
+.archsvg .an.on rect{stroke:#F26B21;stroke-width:3.5;filter:drop-shadow(0 4px 10px rgba(242,107,33,.35))}
+.archsvg .ae{stroke:#B7CDE6;stroke-width:2;stroke-dasharray:4 5;fill:none}.archsvg .ae.done{stroke:#0066CC;stroke-dasharray:none;opacity:.55}.archsvg .ae.on{stroke:#F26B21;stroke-width:3.5;stroke-dasharray:8 6;animation:aedash 1s linear infinite}
+@keyframes aedash{to{stroke-dashoffset:-28}}#archDot{fill:#F26B21;stroke:#fff;stroke-width:3;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.archctl{display:flex;gap:8px;margin-bottom:10px}.archsteps{margin:0;padding:0;list-style:none;counter-reset:as;display:grid;gap:8px}
+.archsteps li{counter-increment:as;position:relative;padding:10px 12px 10px 44px;border:1px solid var(--line);border-radius:12px;font-size:15px;line-height:1.4;cursor:pointer;color:var(--muted)}
+.archsteps li::before{content:counter(as);position:absolute;left:10px;top:9px;width:24px;height:24px;border-radius:50%;background:var(--line);color:var(--ink);font-weight:800;font-size:13px;display:grid;place-items:center}
+.archsteps li.done{color:var(--ink)}.archsteps li.done::before{background:#0066CC;color:#fff}.archsteps li.on{border-color:#F26B21;background:#FFF3EA;color:#0A1F3C;font-weight:600}.archsteps li.on::before{background:#F26B21;color:#fff}
+@media (max-width:980px){.archgrid{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.archsvg .ae.on{animation:none}}
+.ld-bub.b1{top:4%}
 </style>
 
 <div class="wrap">
@@ -782,7 +835,39 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
   </div>
 
   <dialog id="builds" aria-labelledby="buildsH"><div class="bd"><div class="bdh"><div><div class="eyebrow">Version</div><h2 id="buildsH">Build history</h2></div><button type="button" class="px" aria-label="Close">×</button></div><ol id="buildList"></ol></div></dialog>
-<footer>Synergies4 Partner Advisory Council · V1 concept prototype · Twin views come from Draft 1.0 Evidence-Based Digital Twin profiles and stay labeled inferred until each partner reviews and approves them.</footer>
+<footer><a href="#welcome" id="aboutLink">About the council</a> · Synergies4 Partner Advisory Council · V1 concept prototype · Twin views come from Draft 1.0 Evidence-Based Digital Twin profiles and stay labeled inferred until each partner reviews and approves them.</footer>
+<section id="landing" hidden aria-labelledby="ldH">
+  <div class="ld-top"><img class="ld-logo" id="ldLogo" alt="Synergies4 AI Consulting"><div class="ld-topr"><button type="button" class="ld-link" data-ld="signin">Sign in</button><button type="button" class="ld-btn sm" data-ld="signup">Create your login</button></div></div>
+  <div class="ld-hero">
+    <div class="ld-copy">
+      <div class="ld-eye">Synergies4 Partner AI Council</div>
+      <h1 id="ldH">Bring one hard question.<br>Leave with <span>one clear recommendation.</span></h1>
+      <p class="ld-sub">Five Synergies4 partners. Each has an AI digital twin that thinks the way they do. Put your challenge on the table, watch them debate it for real, and let Coach Luma hand you specific next steps you can act on this week.</p>
+      <div class="ld-cta"><button type="button" class="ld-btn" data-ld="signup">Create your member login</button><button type="button" class="ld-btn ghost" data-ld="signin">Sign in</button></div>
+      <button type="button" class="ld-link under" data-ld="enter">Look around the boardroom first</button>
+    </div>
+    <div class="ld-table" aria-hidden="true"><div class="ld-oval"><img class="ld-luma" data-face="luma" alt=""><span>Coach Luma</span></div>
+      <img class="ld-seat s1" data-face="raymond" alt=""><img class="ld-seat s2" data-face="chris" alt=""><img class="ld-seat s3" data-face="robert" alt=""><img class="ld-seat s4" data-face="sohaib" alt=""><img class="ld-seat s5" data-face="rance" alt="">
+      <div class="ld-bub b1">Start with one value stream.</div><div class="ld-bub b2">Who owns the decision?</div><div class="ld-bub b3">Here is what you do Monday.</div></div>
+  </div>
+  <div class="ld-band"><h2>How it works</h2>
+    <div class="ld-steps">
+      <div><b>1</b><h3>Ask</h3><p>Type or say what is happening in your organization. Pick your role and the council shows the hot topics people like you are wrestling with right now.</p></div>
+      <div><b>2</b><h3>Watch the debate</h3><p>Every twin answers on its own, then responds to the others. Coach Luma moderates and asks you up to three blunt questions.</p></div>
+      <div><b>3</b><h3>Act</h3><p>You get one recommendation with clear steps: who, what and by when. Score each step, ask Luma about it, or talk it through with a real partner.</p></div>
+    </div></div>
+  <div class="ld-band alt"><h2>Why it is different</h2>
+    <div class="ld-feats">
+      <div><h3>A real debate</h3><p>Each twin is its own AI agent standing in for one real person. Nothing is scripted. The transcript shows who said what.</p></div>
+      <div><h3>Blunt and specific</h3><p>No generic advice. Every recommendation ties straight back to your question and tells you what to do next.</p></div>
+      <div><h3>Twins that keep learning</h3><p>The real partners review what their twins say and correct them, so the advice gets closer to the real thing every week.</p></div>
+      <div><h3>Yours to keep</h3><p>Download the one-page conclusion, the council report, and a knowledge report of what you have shown you know.</p></div>
+    </div></div>
+  <div class="ld-band"><h2>The partners at the table</h2><div class="ld-people" id="ldPeople"></div></div>
+  <div class="ld-final"><h2>Your question is one click from the table.</h2><div class="ld-cta"><button type="button" class="ld-btn" data-ld="signup">Create your member login</button><button type="button" class="ld-btn ghost" data-ld="enter">Look around first</button></div>
+    <p>Twin views are written by AI and stay labeled inferred until each partner reviews and approves them.</p></div>
+</section>
+
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -2535,7 +2620,7 @@ function pfSay(text){ if(!CAP.tts || !Sound.on) return; try{ CAP.tts.speak(Strin
 function pfDoor(){ const b = document.getElementById('pfDoor'); if(!b) return; const can = pfCanEnter(); b.hidden = !can; if(!can) return; const me = pfMe();
   const alert = me ? (PIDS.some(id=>pfOwes(me,id)) || pfNew(me) > 0) : false, pend = PF.owner && pfSeats().some(s=>!s.ok);
   b.classList.toggle('blink', !!(alert || pend)); b.textContent = alert ? (pfNew(me) ? 'Partners Only · new feedback' : 'Partners Only · feedback requested') : 'Partners Only'; }
-function pfRefresh(){ pfDoor(); if(pfDlg.open && PF.view!=='walk' && !(PF.ses && ['ask','review','loading','distill','saving'].includes(PF.ses.stage))) pfRender(); }
+function pfRefresh(){ pfDoor(); if(pfDlg.open && PF.view!=='walk' && PF.view!=='arch' && !(PF.ses && ['ask','review','loading','distill','saving'].includes(PF.ses.stage))) pfRender(); }
 (function(){ let n = 0; const iv = setInterval(async ()=>{ if(K.db && K.me){ clearInterval(iv); try{ PF.owner = !!(K.user && await K.user.isOwner()); }catch(e){}
     if(!K.me.id || !(PF.owner || K.canWrite===true)) { pfDoor(); return; }
     try{ pfCol().limit(800).onSnapshot(snap=>{ PF.docs = snap.docs.map(d=>Object.assign({id:d.id}, d.data()||{})); PF.ready = true; PF.err = ''; pfAutoSeat(); pfRefresh(); mbDoor(); }, ()=>{ PF.err = 'The partner room is not available in this view.'; pfRefresh(); }); }catch(e){}
@@ -2575,7 +2660,7 @@ function pfRoomHTML(){ const me = pfMe(), seat = pfMySeat();
       ${sh.length ? `<details class="pfshared"><summary>Shared by ${esc(pfFirst(id))} (${sh.length})</summary><ul>${sh.map(x=>`<li><i>${esc(PF_TAGS[x.tag]||'Insight')}</i> ${esc(x.text)}</li>`).join('')}</ul></details>` : ''}</div>`; }).join('')}</div>
   <div id="pfMsg" class="pfmsg" role="status"></div>
   ${pfGridHTML()}
-  <div class="pfrow"><button type="button" class="pfbtn ghost" data-go="records">Records: what is stored</button></div>
+  <div class="pfrow"><button type="button" class="pfbtn ghost" data-go="records">Records: what is stored</button><button type="button" class="pfbtn ghost" data-go="arch">Solution architecture</button></div>
   <p class="pffine">What a partner writes about you is shown only to you, unless you switch on Share. Blind spots are never shown or spoken to visitors, guests or members.</p></div>`; }
 function pfPendingHTML(){ const ps = pfSeats().filter(s=>!s.ok); if(!ps.length) return '';
   return `<div class="pfpend"><b>Seat requests to confirm</b>${ps.map(s=>`<div class="pfrow"><span>Someone signed in asks for <b>${esc(PARTNERS[s.partner].name)}</b>'s seat (${esc(kDate(s.ts))}).</span><button type="button" class="pfbtn" data-okseat="${esc(s.id)}">Confirm</button><button type="button" class="pflink" data-noseat="${esc(s.id)}">Decline</button></div>`).join('')}<p class="pffine">Confirm only when you know the partner has just asked for it.</p></div>`; }
@@ -2682,7 +2767,8 @@ function pfMineHTML(){ const me = pfMe(), gs = pfGifts().filter(g=>g.to===me), g
   ${given.length ? `<h3 class="pfh3">Gifts you have given</h3><ul class="pfgl">${given.map(g=>`<li><span>To <b>${esc(pfFirst(g.to))}</b>, ${esc(kDate(g.ts))}${g.reply?` · ${esc(pfFirst(g.to))} replied: “${esc(g.reply)}”`:''}${g.walk?` · walked through it with Luma ${esc(kDate(g.walk.ts))}`:''}</span>${CAP.dl ? `<span><button type="button" class="pflink" data-pdf="${esc(g.id)}">Download PDF</button><span class="pfmsg" role="status"></span></span>` : ''}</li>`).join('')}</ul>` : ''}</div>`; }
 async function pfMarkSeen(){ const me = pfMe(); for(const g of pfGifts().filter(x=>x.to===me && !x.seen)){ try{ await pfCol().doc(g.id).update({seen:true, seenAt:Date.now()}); }catch(e){} } }
 
-function pfRender(){ pfDlg.innerHTML = `<div class="pfwrap">${PF.view==='session' && PF.ses ? pfSesHTML() : PF.view==='mine' && pfMe() ? pfMineHTML() : PF.view==='walk' && PF.walk && pfMe() ? pfWalkHTML() : PF.view==='records' && pfMe() ? pfRecordsHTML() : pfRoomHTML()}</div>`; }
+function pfRender(){ pfDlg.classList.toggle('wide', PF.view==='arch'); if(PF.view==='arch' && pfMe()){ pfDlg.innerHTML = `<div class="pfwrap">${pfArchHTML()}</div>`; archStart(); return; } archStop();
+  pfDlg.innerHTML = `<div class="pfwrap">${PF.view==='session' && PF.ses ? pfSesHTML() : PF.view==='mine' && pfMe() ? pfMineHTML() : PF.view==='walk' && PF.walk && pfMe() ? pfWalkHTML() : PF.view==='records' && pfMe() ? pfRecordsHTML() : pfRoomHTML()}</div>`; }
 pfDlg.addEventListener('click', async e=>{ const t = e.target, me = pfMe(), uid = K.me && K.me.id, q = sel => t.closest(sel);
   let b;
   if((b = q('[data-claim]'))){ if(!uid) return; const id = b.dataset.claim; try{ await pfCol().doc('seat_'+id+'_'+uid.replace(/[^A-Za-z0-9_\-]/g,'').slice(0,60)).set({kind:'seat', partner:id, uid, ok:PF.owner, ts:Date.now()}); hLog('event',{ev:PF.owner?'seat_confirmed':'seat_claimed', to:id}); }catch(err){} return; }
@@ -3247,7 +3333,125 @@ meDlg.addEventListener('click', async e=>{
       await CAP.dl.save({filename:'synergies4-knowledge-report-' + name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') + '.pdf', data:krPdf(name, r, ev)}); msg.textContent = 'Saved.'; hLog('event', {ev:'knowledge_report', note:'created their knowledge report'}); }
     catch(err){ msg.textContent = err && err.code === 'cancelled' ? 'Stopped.' : 'Could not create the report just now. Please try again.'; }
     btn.disabled = false; } });
+/* ---------- Landing page: the first thing a signed-out visitor sees on the member site ---------- */
+(function(){ const L = document.getElementById('landing'); if(!L) return;
+  let filled = false;
+  const fill = () => { if(filled) return; filled = true; L.querySelector('#ldLogo').src = LOGOS.fullDark;
+    L.querySelectorAll('[data-face]').forEach(i=>{ i.src = FACES[i.dataset.face] || ''; });
+    const pp = L.querySelector('#ldPeople'); ['chris','robert','raymond','sohaib','rance'].forEach(id=>{ const d = document.createElement('div'), im = document.createElement('img'), b = document.createElement('b'), sp = document.createElement('span'); im.src = FACES[id]; im.alt = ''; b.textContent = PARTNERS[id].name; sp.textContent = PARTNERS[id].title; d.append(im, b, sp); pp.appendChild(d); }); };
+  const show = () => { fill(); L.hidden = false; L.scrollTop = 0; document.documentElement.style.overflow = 'hidden'; };
+  const hide = () => { L.hidden = true; document.documentElement.style.overflow = ''; };
+  window.s4ShowLanding = show; window.s4HideLanding = hide;
+  L.addEventListener('click', e=>{ const b = e.target.closest('[data-ld]'); if(!b) return; const k = b.dataset.ld;
+    if(k === 'enter'){ hide(); try{ sessionStorage.setItem('s4landed','1'); }catch(err){} return; }
+    const fn = k === 'signup' ? window.__s4signUp : window.__s4signIn;
+    if(fn) fn(); else { hide(); $('#hint').textContent = window.__standalone ? 'Sign-in is loading. Use the Members button at the bottom right in a moment.' : 'You are already signed in through Claude. Ask your question on the note.'; } });
+  document.addEventListener('click', e=>{ if(e.target.closest('#aboutLink')){ e.preventDefault(); show(); } });
+  let signedIn = false, landed = false; try{ signedIn = Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)); landed = sessionStorage.getItem('s4landed') === '1'; }catch(err){}
+  if(location.hash === '#welcome' || (window.__standalone && !signedIn && !landed)) show(); })();
+/* ---------- Partners Only: solution architecture, one landscape page that plays each use case ---------- */
+const ARCH = {uc:0, step:0, play:true, t:0};
+const AN = { /* id: [title, lines, x, y, w, h, kind] */
+  member:['Member or visitor', ['Browser, phone or laptop'], 30, 40, 190, 70, 'who'],
+  partner:['Partner', ['Signs in with company email'], 30, 150, 190, 70, 'who'],
+  builder:['Rob and Claude', ['Design, build and test'], 30, 480, 190, 70, 'who'],
+  cf:['Cloudflare', ['Domain and DNS', 's4council.com'], 250, 40, 160, 88, 'svc'],
+  github:['GitHub', ['Code repository', 'main branch'], 250, 470, 160, 88, 'svc'],
+  claudepage:['Claude-hosted page', ['Prototype and test bed'], 455, 480, 230, 70, 'svc'],
+  app:['Council web page', ['3D boardroom, Luma, one-pager', 'Runs in the browser'], 460, 50, 270, 92, 'core'],
+  api:['Vercel server functions', ['/api/council  council answers', '/api/speak  Luma voice', '/api/notify  partner emails', '/api/config  site settings'], 460, 196, 270, 128, 'core'],
+  auth:['Supabase Auth', ['Email, password, verification'], 810, 40, 210, 70, 'data'],
+  db:['Supabase database', ['Twin notes, questions, scores,', 'feedback gifts, event log,', 'private profiles. Row rules.'], 810, 124, 210, 110, 'data'],
+  store:['Supabase storage', ['Private resume files'], 810, 248, 210, 70, 'data'],
+  claude:['Anthropic Claude API', ['Each twin is its own call', 'Luma moderates. Web search.'], 1075, 190, 210, 92, 'ai'],
+  voice:['Google Cloud voice', ['Natural voice for Luma', 'Optional'], 1075, 330, 210, 88, 'ai'],
+  resend:['Resend email', ['Sign-up and partner emails', 'from noreply@s4council.com'], 810, 466, 220, 88, 'svc']
+};
+const AUC = [
+  {name:'Sign up and sign in', steps:[
+    ['member','cf','Someone opens www.s4council.com. Cloudflare holds the domain name.'],
+    ['cf','app','Cloudflare points the name at Vercel, which serves the council page.'],
+    ['app','auth','They create a login. The email and password go to Supabase Auth.'],
+    ['auth','resend','Supabase hands the confirmation email to Resend.'],
+    ['resend','member','The email arrives from noreply@s4council.com. They click the link.'],
+    ['auth','db','A profile row is created. A synergies4.com address becomes a partner, everyone else a member.']]},
+  {name:'Ask the council', steps:[
+    ['member','app','A member throws a question to the council.'],
+    ['app','api','The page sends each prompt with the sign-in token to /api/council.'],
+    ['api','auth','The server checks the token and counts the call against the daily limit.'],
+    ['api','claude','Each of the five twins is its own Claude call, using that partner\'s profile and newest notes.'],
+    ['claude','api','Views come back. Luma picks a point, every twin reacts, twice. About 20 calls a session.'],
+    ['api','app','Luma asks the member up to three blunt questions, then writes one recommendation.'],
+    ['api','voice','Luma\'s words can be spoken in a natural voice through Google Cloud.'],
+    ['app','db','The session is saved to the member\'s questions and to the event log.']]},
+  {name:'Score it and teach the twins', steps:[
+    ['member','app','A member gives a thumbs up or down on each step, or asks Luma about it.'],
+    ['app','db','Scores and questions are saved. The Saved notice confirms it.'],
+    ['partner','app','A partner opens the same answer and sees what their own twin said.'],
+    ['app','db','The partner\'s correction is saved as a note on their twin.'],
+    ['db','app','On the next question the page reads the 25 newest notes for each twin.'],
+    ['api','claude','Those notes go into the twin\'s prompt and override its base profile. Newest wins.']]},
+  {name:'Partner feedback gift', steps:[
+    ['partner','app','A partner presses Request feedback in Partners Only.'],
+    ['app','db','The request is saved where only partners can read it.'],
+    ['app','api','The page calls /api/notify.'],
+    ['api','resend','The server looks up the other partners and Resend emails each one.'],
+    ['resend','partner','Each partner gets the email and signs in.'],
+    ['api','claude','Luma interviews the giver. Claude turns the answers into dated insights.'],
+    ['app','db','The gift is saved. Only the receiver can open it, and it tunes their twin.']]},
+  {name:'Resume and knowledge report', steps:[
+    ['member','app','Someone uploads a resume in My profile. It is read inside their own browser.'],
+    ['api','claude','Claude writes a short professional summary from the text.'],
+    ['app','store','The original file goes to a private storage folder only they can open.'],
+    ['app','db','The text and summary go to a private row. Advice is tailored from the summary.'],
+    ['api','claude','For a knowledge report, their own questions, scores and resume go to Claude.'],
+    ['app','member','The branded PDF is built in the browser and downloaded.']]},
+  {name:'Hot topics research', steps:[
+    ['member','app','A member picks a role, or types their own role and industry.'],
+    ['app','api','The page asks /api/council for what is hot right now.'],
+    ['api','claude','Claude runs live web searches and returns topics with sources.'],
+    ['api','app','The topics appear as buttons to put to the council.'],
+    ['app','db','The latest trends for each role are stored for everyone.']]},
+  {name:'Ship a new build', steps:[
+    ['builder','claudepage','A change is built and tested on the Claude-hosted page first.'],
+    ['builder','github','The same build is pushed to the main branch on GitHub.'],
+    ['github','api','Vercel sees the push and deploys in about a minute.'],
+    ['cf','app','The domain keeps pointing at the newest deployment.'],
+    ['app','member','Members get the new build the next time they refresh.']]}
+];
+function archPt(a, b){ const A = AN[a], B = AN[b], ax = A[2]+A[4]/2, ay = A[3]+A[5]/2, bx = B[2]+B[4]/2, by = B[3]+B[5]/2;
+  const edge = (N, tx, ty) => { const cx = N[2]+N[4]/2, cy = N[3]+N[5]/2, dx = tx-cx, dy = ty-cy, sx = dx ? (N[4]/2+6)/Math.abs(dx) : 1e9, sy = dy ? (N[5]/2+6)/Math.abs(dy) : 1e9, k = Math.min(sx, sy); return [cx+dx*k, cy+dy*k]; };
+  return [...edge(A, bx, by), ...edge(B, ax, ay)]; }
+function pfArchHTML(){ const u = AUC[ARCH.uc];
+  const nodes = Object.entries(AN).map(([id, n])=>`<g class="an ${n[6]}" data-n="${id}"><rect x="${n[2]}" y="${n[3]}" width="${n[4]}" height="${n[5]}" rx="12"/><text class="at" x="${n[2]+14}" y="${n[3]+26}">${esc(n[0])}</text>${n[1].map((l,i)=>`<text class="al" x="${n[2]+14}" y="${n[3]+47+i*17}">${esc(l)}</text>`).join('')}</g>`).join('');
+  return pfHead('Solution architecture', 'Pick a use case and watch how it moves through the platform.') + `<div class="pfbody archbody">
+   <div class="archuc" role="tablist" aria-label="Use cases">${AUC.map((x,i)=>`<button type="button" role="tab" class="archtab" aria-selected="${i===ARCH.uc}" data-auc="${i}">${esc(x.name)}</button>`).join('')}</div>
+   <div class="archgrid"><div class="archsvg"><svg viewBox="0 0 1300 580" role="img" aria-label="Architecture diagram of the council">
+     <defs><marker id="aarr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#F26B21"/></marker></defs>
+     <rect class="azone" x="440" y="14" width="310" height="330" rx="18"/><text class="azl" x="456" y="36">VERCEL · HOSTING</text>
+     <rect class="azone" x="795" y="6" width="240" height="326" rx="18"/><text class="azl" x="810" y="27">SUPABASE</text>
+     <g id="archEdges"></g>${nodes}<circle id="archDot" r="9" cx="-20" cy="-20"/></svg></div>
+    <div class="archside"><div class="archctl"><button type="button" class="pfbtn" id="archPlay">${ARCH.play ? 'Pause' : 'Play'}</button><button type="button" class="pfbtn ghost" id="archNext">Next step</button></div>
+     <ol class="archsteps" id="archSteps">${u.steps.map((st,i)=>`<li data-ast="${i}">${esc(st[2])}</li>`).join('')}</ol></div></div>
+   <p class="pffine">Also used by the page: Three.js for the 3D room, jsPDF for downloads, PDF.js and Mammoth to read resumes, all loaded from a public script library. Keys for Claude, Supabase, Resend and Google live only in Vercel settings, never in the page.</p>
+   <div class="pfrow"><button type="button" class="pflink" data-go="room">Back to the room</button></div></div>`; }
+function archStep(i){ const u = AUC[ARCH.uc], svg = pfDlg.querySelector('.archsvg svg'); if(!svg || PF.view !== 'arch') return archStop();
+  ARCH.step = (i + u.steps.length) % u.steps.length; const st = u.steps[ARCH.step], [x1,y1,x2,y2] = archPt(st[0], st[1]);
+  svg.querySelector('#archEdges').innerHTML = u.steps.map((s,k)=>{ const p = archPt(s[0], s[1]); return `<line class="ae ${k===ARCH.step?'on':k<ARCH.step?'done':''}" x1="${p[0]}" y1="${p[1]}" x2="${p[2]}" y2="${p[3]}" ${k===ARCH.step?'marker-end="url(#aarr)"':''}/>`; }).join('');
+  svg.querySelectorAll('.an').forEach(g=>g.classList.toggle('on', g.dataset.n===st[0] || g.dataset.n===st[1]));
+  pfDlg.querySelectorAll('#archSteps li').forEach((li,k)=>{ li.classList.toggle('on', k===ARCH.step); li.classList.toggle('done', k<ARCH.step); });
+  const dot = svg.querySelector('#archDot'); if(reduce){ dot.setAttribute('cx', x2); dot.setAttribute('cy', y2); }
+  else { dot.style.transition = 'none'; dot.setAttribute('cx', x1); dot.setAttribute('cy', y1); dot.style.transform = 'translate(0px,0px)'; dot.getBoundingClientRect(); dot.style.transition = 'transform 1.5s ease-in-out'; dot.style.transform = `translate(${x2-x1}px,${y2-y1}px)`; } }
+function archStop(){ clearInterval(ARCH.t); ARCH.t = 0; }
+function archStart(){ archStop(); archStep(ARCH.step); if(ARCH.play) ARCH.t = setInterval(()=>archStep(ARCH.step+1), 3600); }
+pfDlg.addEventListener('click', e=>{ if(PF.view !== 'arch') return; const tb = e.target.closest('[data-auc]');
+  if(tb){ ARCH.uc = +tb.dataset.auc; ARCH.step = 0; pfRender(); return; }
+  if(e.target.closest('#archPlay')){ ARCH.play = !ARCH.play; e.target.closest('#archPlay').textContent = ARCH.play ? 'Pause' : 'Play'; archStart(); return; }
+  if(e.target.closest('#archNext')){ ARCH.play = false; pfDlg.querySelector('#archPlay').textContent = 'Play'; archStop(); archStep(ARCH.step+1); return; }
+  const li = e.target.closest('[data-ast]'); if(li){ ARCH.play = false; pfDlg.querySelector('#archPlay').textContent = 'Play'; archStop(); archStep(+li.dataset.ast); } });
+pfDlg.addEventListener('close', archStop);
 const BUILDS = [
+  {n:40, d:'28 Nov 2026', t:'Landing page and solution architecture', c:['New Synergies4 landing page: signed-out visitors to the member site see it first, with sign-up, sign-in and a look-around option. About the council in the footer reopens it','Partners Only has a new Solution architecture page: one landscape picture of every platform and service the council runs on','Pick one of seven use cases and the picture plays it step by step, showing where logins, questions, scores, feedback, emails and files travel']},
   {n:39, d:'28 Nov 2026', t:'The council emails the partners itself', c:['On the member site, when a partner requests feedback, every other partner gets an email from the council straight away','When a partner gives feedback, the receiver gets an email saying a gift is waiting. The email never contains the feedback itself','A notice at the top confirms how many partners were emailed']},
   {n:38, d:'28 Nov 2026', t:'You can see when your entries are saved', c:['Every time something you tick, type or upload is stored, a notice at the top of the screen says Saving, then turns green and says Saved','If a save fails, the notice turns red and says so, so you never have to guess','In the Partners Only room, everything you type or edit is now in much bigger text, including the suggested actions in a gift walk-through']},
   {n:37, d:'28 Nov 2026', t:'My profile: resume and knowledge report', c:['New My profile window: on the member site it is in the profile circle at the top right, on the Claude page it is a button at the top','Upload your resume as PDF, Word or text. The file and its full text stay private to you. The council tailors its advice from a short summary','Partners can pass that summary to their digital twin so it knows their background','Create my knowledge report: a Synergies4 branded PDF of what you know and have shown about AI and business, drawn only from your own questions, scores, feedback and resume','The thinking pop-up now always sits in the center of the screen']},

@@ -235,11 +235,13 @@
         }, [['Use a different number', phoneStep]]);
       }); };
 
+    window.__s4signIn = signIn; window.__s4signUp = signUp;   // the landing page's buttons
     if (session) {
       window.__s4email = session.user.email || '';
       const phoneOk = !!session.user.phone_confirmed_at;
       /* Signed in: no bar. A profile circle sits with the buttons at the top right and opens a small menu. */
       bar.remove(); document.addEventListener('DOMContentLoaded', () => bar.remove());
+      const noLanding = () => { if (window.s4HideLanding && location.hash !== '#welcome') window.s4HideLanding(); }; noLanding(); document.addEventListener('DOMContentLoaded', noLanding);
       const who = el('button', { type: 'button', id: 's4me', title: 'Your account', textContent: (session.user.email || '?').trim().charAt(0).toUpperCase() });
       who.setAttribute('aria-haspopup', 'true'); who.setAttribute('aria-expanded', 'false'); who.setAttribute('aria-label', 'Your account');
       const menu = el('div', { id: 's4menu', hidden: true },
