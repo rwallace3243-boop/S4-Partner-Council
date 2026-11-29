@@ -245,6 +245,11 @@
       const menu = el('div', { id: 's4menu', hidden: true },
         el('b', { textContent: partner ? 'Partner' : 'Member' }), el('span', { textContent: session.user.email + (phoneOk ? ' · cell verified' : '') }));
       if (sms !== 'off' && !phoneOk) menu.append(el('button', { type: 'button', textContent: 'Verify cell', onclick: () => { menu.hidden = true; phoneStep(); } }));
+      menu.append(el('button', { type: 'button', textContent: 'My profile', onclick: () => { menu.hidden = true; if (window.s4OpenProfile) window.s4OpenProfile(); } }));
+      /* A member's own files (their resume) live in a private storage folder named after their account. */
+      window.__s4upload = async (file) => { const ext = (String(file.name).match(/\.[A-Za-z0-9]{1,6}$/) || [''])[0].toLowerCase(); const path = session.user.id + '/resume-' + Date.now() + ext;
+        const { error } = await sb.storage.from('resumes').upload(path, file, { upsert: true, contentType: file.type || 'application/octet-stream' }); if (error) throw error; return path; };
+      window.__s4removeFile = async (path) => { if (String(path).indexOf(session.user.id + '/') !== 0) return; await sb.storage.from('resumes').remove([path]); };
       menu.append(el('button', { type: 'button', textContent: 'Sign out', onclick: () => sb.auth.signOut() }));
       const wrap = el('div', { id: 's4mewrap' }, who, menu);
       const toggle = (on) => { menu.hidden = !on; who.setAttribute('aria-expanded', String(on)); };
