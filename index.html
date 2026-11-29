@@ -749,6 +749,7 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
 .ld-out{margin-top:20px;background:color-mix(in srgb,var(--pc) 10%,#fff);border-radius:14px;padding:12px 16px;font-size:17px;color:#0A1F3C}.ld-out b{color:var(--pc);text-transform:uppercase;letter-spacing:.08em;font-size:13px;margin-right:8px}
 .ld-fine{font-size:13.5px;color:#4F627C;margin:0}
 @media (max-width:800px){.ld-story{grid-template-columns:minmax(0,1fr);gap:16px}.ld-story li{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:14px;text-align:left;align-items:center}.ld-story li .ld-ic{grid-row:1 / span 2;margin:0}.ld-story li::after,.ld-story li::before{display:none}.ld-story b{align-self:end}.ld-story span{align-self:start;margin:0}.ld-perh{align-items:flex-start}.ld-av{width:60px;height:60px;font-size:20px}}
+.ld-sub b{color:#fff}.ld-pts{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px;max-width:38em}.ld-pts li{position:relative;padding-left:20px;font-size:clamp(16px,1.4vw,19px);line-height:1.45;color:#D6E6F7}.ld-pts li::before{content:"";position:absolute;left:0;top:.55em;width:9px;height:9px;border-radius:50%;background:#F26B21}.ld-pts b{color:#FF9A5C;text-transform:uppercase;letter-spacing:.06em;font-size:.82em;margin-right:8px;font-family:var(--display)}.ld-tag{font-family:var(--display);font-weight:800;font-size:clamp(17px,1.6vw,21px);color:#fff;margin:0 0 24px}
 #proom.wide{width:min(1360px,calc(100vw - 16px));max-width:none}
 .archuc{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.archtab{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer}
 .archtab[aria-selected="true"]{background:#002F5F;border-color:#002F5F;color:#fff}
@@ -894,8 +895,10 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
   <div class="ld-hero">
     <div class="ld-copy">
       <div class="ld-eye">Synergies4 Partner AI Council</div>
-      <h1 id="ldH">Bring one hard question.<br>Leave with <span>one clear recommendation.</span></h1>
-      <p class="ld-sub">Five Synergies4 partners. Each has an AI digital twin that thinks the way they do. Put your challenge on the table, watch them debate it for real, and let Coach Luma hand you specific next steps you can act on this week.</p>
+      <h1 id="ldH">Bring the headache.<br><span>Leave with the playbook.</span></h1>
+      <p class="ld-sub">Most AI gives you generic, watered-down advice, because it tries to agree with you. <b>We built the opposite: a boardroom that actually pushes back.</b></p>
+      <ul class="ld-pts"><li><b>The setup</b> You bring your single hardest business problem.</li><li><b>The debate</b> Five Synergies4 partner digital twins battle it out using their real-world mental models.</li><li><b>The payoff</b> Coach Luma turns the argument into concrete steps you can take this week.</li></ul>
+      <p class="ld-tag">No fluff. No scheduling headaches. Just an unfair advantage in your pocket.</p>
       <div class="ld-cta"><button type="button" class="ld-btn" data-ld="signup">Create your member login</button><button type="button" class="ld-btn ghost" data-ld="signin">Sign in</button></div>
       <button type="button" class="ld-link under" data-ld="enter">Look around the boardroom first</button>
     </div>
@@ -905,9 +908,9 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
   </div>
   <div class="ld-band"><h2>How it works</h2>
     <div class="ld-steps">
-      <div><b>1</b><h3>Ask</h3><p>Type or say what is happening in your organization. Pick your role and the council shows the hot topics people like you are wrestling with right now.</p></div>
-      <div><b>2</b><h3>Watch the council work</h3><p>Every twin answers on its own. Coach Luma moderates and asks you up to three blunt questions.</p></div>
-      <div><b>3</b><h3>Act</h3><p>You get one recommendation with clear steps: who, what and by when. Score each step, ask Luma about it, or talk it through with a real partner.</p></div>
+      <div><b>1</b><h3>Drop it on the table</h3><p>Drop your hardest question on the table. Pick your role and see the hot topics people like you are wrestling with right now.</p></div>
+      <div><b>2</b><h3>Watch the debate</h3><p>Watch five Synergies4 AI twins debate the solution the way the real partners would. Coach Luma moderates and asks you up to three blunt questions.</p></div>
+      <div><b>3</b><h3>Get the game plan</h3><p>Get a clear game plan from Coach Luma that you can execute this week: who, what and by when.</p>
     </div></div>
 <div class="ld-band alt ld-who"><h2>Who it is for</h2><p class="ld-lead">Three people, three ways to use the council. Follow each story from left to right.</p>
     <article class="ld-per p1"><div class="ld-perh"><div class="ld-av" aria-hidden="true">DR</div><div><h3>Dana, the executive</h3><span>CIO at a mid-size insurer</span><p>“The board wants AI results this year. My teams say they are Agile, but nothing ships faster.”</p></div></div>
@@ -928,7 +931,7 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
       <div><h3>Yours to keep</h3><p>Download the one-page conclusion, the council report, and a knowledge report of what you have shown you know.</p></div>
     </div></div>
   <div class="ld-band alt"><h2>The partners at the table</h2><div class="ld-people" id="ldPeople"></div></div>
-  <div class="ld-final"><h2>Your question is one click from the table.</h2><div class="ld-cta"><button type="button" class="ld-btn" data-ld="signup">Create your member login</button><button type="button" class="ld-btn ghost" data-ld="enter">Look around first</button></div>
+  <div class="ld-final"><h2>Stuck on a tough call? Don’t guess.<br>Let our partners argue about it.</h2><div class="ld-cta"><button type="button" class="ld-btn" data-ld="signup">Create your member login</button><button type="button" class="ld-btn ghost" data-ld="enter">Look around first</button></div>
     <p>Twin views are written by AI and stay labeled inferred until each partner reviews and approves them.</p></div>
 </section>
 
@@ -3780,6 +3783,7 @@ pfDlg.addEventListener('click', async e=>{ if(PF.view !== 'fb') return;
     FB.busy = false; if(PF.view === 'fb') pfRender(); } });
 
 const BUILDS = [
+  {n:48, d:'29 Nov 2026', t:'Sharper landing page words', c:['New landing page wording, from a friend of Synergies4: Bring the headache. Leave with the playbook','The page now leads with what makes the council different: a boardroom that pushes back']},
   {n:47, d:'29 Nov 2026', t:'Question archive', c:['New Question archive, top right and in Members: every question put to the council, hot topic or custom, with what the council recommended','Company names, people and personal details are removed by AI before anything is added. The original wording is never stored in the archive','Search, filter by topic, role, industry, date and type, and group by any of them','Ask the council this puts an archived question back on the table','Members no longer see each other\'s original questions. Partners still do, and can hide any archive entry']},
   {n:46, d:'29 Nov 2026', t:'Debate summary and guest highlights', c:['Coach Luma now gives a short spoken summary of what the table is debating: the point on the table and who pushes back. No mini-conclusions','The right panel shows that debate under What the council is debating','A guest expert\'s view and responses are highlighted in orange as Guest contribution','The recommendation says what the guest added']},
   {n:45, d:'29 Nov 2026', t:'Guest expert and Digital Twin document', c:['Invite one guest expert to the table: name a well-known expert or describe the kind you need','Coach Luma researches them and builds their background, experience and way of thinking, then seats them as their own AI agent','The guest is clearly marked temporary and AI-built, not the real person, and stays for this visit only','One guest at a time. A new guest replaces the current one','My profile has a new Digital Twin document section: copy a prompt into Copilot in Outlook, it writes a portrait of how you think and work from your own emails, chats and meetings, then you upload it here','The council uses a short summary of that document to fit its advice to you. Partners can also teach their twin from it']},
