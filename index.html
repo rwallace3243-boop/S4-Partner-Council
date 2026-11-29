@@ -760,6 +760,7 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
 @keyframes startglow{0%,100%{box-shadow:0 0 0 0 rgba(242,107,33,.45)}50%{box-shadow:0 0 0 12px rgba(242,107,33,0)}}@keyframes startpop{50%{transform:scale(1.07)}}
 @media (prefers-reduced-motion:reduce){.picker.start,.picker.start .startbadge{animation:none}}
 .dlgclose{margin-left:auto}
+#proom .pftop{margin:0 0 14px}
 #fbBtn{position:fixed;right:0;top:56%;z-index:2147483000;transform:rotate(-90deg) translate(50%,0);transform-origin:right bottom;border:0;border-radius:12px 12px 0 0;padding:10px 20px;background:#F26A21;color:#fff;font-family:var(--display);font-weight:800;font-size:16px;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 6px 20px rgba(10,30,70,.35);cursor:pointer}
 #fbBtn:hover,#fbBtn:focus-visible{background:#d9560f}#fbBtn[hidden]{display:none}
 #fbdlg{border:0;border-radius:18px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 32px);background:var(--surface,#fff);color:var(--ink);font-size:16px}#fbdlg::backdrop{background:rgba(0,20,45,.6)}
@@ -851,9 +852,9 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
     <div class="step"><div class="num">02</div><div><h3>Each twin takes a view</h3><p class="agnote">Each twin is a separate AI agent. It answers on its own, before it hears the others.</p>
       <div class="legend"><span class="chip approved">Approved partner position</span><span class="chip inferred">Inferred likely position</span><span class="chip general">General AI analysis</span></div>
       <div id="s2" class="views"><p class="empty">The relevant twins will appear here.</p></div></div></div>
-    <div class="step"><div class="num">03</div><div><h3>What the twins debated</h3><p class="agnote">Coach Luma puts one twin's point to the table, every other twin responds, and she carries forward the response that moves the discussion furthest.</p><div id="s3"><p class="empty">The council debates before it answers.</p></div></div></div>
-    <div class="step"><div class="num">04</div><div><h3>Council recommendation</h3><div id="s4"><p class="empty">One synthesized answer from Synergies4.</p></div></div></div>
-    <div class="step"><div class="num">05</div><div><h3>Luma's handoff</h3><div id="s5"><p class="empty">Try a product, see a demo, talk with a partner, or add your specifics and have the council reconsider.</p></div></div></div>
+    <div class="step" hidden style="display:none"><div class="num">03</div><div><h3>What the twins debated</h3><p class="agnote">Coach Luma puts one twin's point to the table, every other twin responds, and she carries forward the response that moves the discussion furthest.</p><div id="s3"><p class="empty">The council debates before it answers.</p></div></div></div>
+    <div class="step"><div class="num">03</div><div><h3>Council recommendation</h3><div id="s4"><p class="empty">One synthesized answer from Synergies4.</p></div></div></div>
+    <div class="step"><div class="num">04</div><div><h3>Luma's handoff</h3><div id="s5"><p class="empty">Try a product, see a demo, talk with a partner, or add your specifics and have the council reconsider.</p></div></div></div>
     </div>
   </section>
 
@@ -1351,7 +1352,7 @@ const SAMPLE = {
   hearing:['Portfolio overload: 70 active projects competing for the same people and money.','Low trust: executives do not believe the status reports.','No shared way to decide priorities, so every decision becomes a fight.'],
   spoken:"Here's what I'm hearing. Seventy active projects, status reports your executives don't trust, and no shared way to set priorities. Let me take this to the Synergies4 partners.",
   views: VIEWS.map(v=>({id:v.id, say:v.say, points:v.points, lens:v.src.replace(/^Lens: /,'')})),
-  tensions: TENSIONS,
+  tensions: [],
   question:{text:'Who makes the final priority call today?', options:[
     {label:'One executive', note:'You said one executive makes the priority call today, so that person chairs the decision forum in step 2.'},
     {label:'A committee', note:'You said a committee makes the priority call today, so step 2 starts by giving that committee one rule to decide by.'},
@@ -1416,7 +1417,7 @@ function normalize(d){
   const rec = d.rec||{}; const steps = (Array.isArray(rec.steps)?rec.steps:[]).slice(0,6).map(s=>str(s,320)).filter(Boolean);
   if(!steps.length || !str(rec.headline)) throw new Error('shape');
   return { hearing:(Array.isArray(d.hearing)?d.hearing:[]).slice(0,4).map(h=>str(h,200)), spoken:str(d.spoken,420) || "Thanks. Let me take this to the Synergies4 partners.",
-    views:uniq, tensions, question: qo.length && d.question.text ? {text:str(d.question.text,160), options:qo} : null,
+    views:uniq, tensions:[], question: qo.length && d.question.text ? {text:str(d.question.text,160), options:qo} : null,
     rec:{headline:str(rec.headline,180), steps, agree:str(rec.agree,240), open:(Array.isArray(rec.open)?rec.open:[]).slice(0,3).map(o=>str(o,160))},
     product: PRODUCTS.includes(d.product) ? d.product : 'Consulting engagement', productLine:str(d.productLine,140) };
 }
@@ -1835,8 +1836,6 @@ async function runLive(q, roleName, ctx){
   if(!running) return null;
   /* 3. The rounds run while the visitor answers the partners' question. */
   const r1P = agRound(c, scn.views, focus, claim, why, '', onState).catch(()=>null);
-  const r2P = r1P.then(r1=>{ if(!r1) return null; const pr = r1.reactions.find(x=>x.id===r1.pick);
-    return agRound(c, scn.views, r1.pick, pr.say, r1.pickWhy, `${PARTNERS[r1.focus].name} said "${r1.claim}". ${PARTNERS[r1.pick].name} responded "${pr.say}".`, onState).catch(()=>null); });
   $('#skip').hidden = false; $('#hint').textContent = 'The council is in session.';
   let ans = null; const qa = scn.qa = [];
   /* Up to three blunt questions, one at a time. Luma stops as soon as she knows enough. */
@@ -1850,21 +1849,10 @@ async function runLive(q, roleName, ctx){
   }
   if(!running) return null;
   if(qa.length) ans = {label:qa.map(x=>x.a).join('; '), custom:true, note:''};
-  const finalP = Promise.all([r1P, r2P]).then(rs=>agCall(agFinalPrompt(c, scn.views, rs.filter(Boolean), qa), 'default', true));
+  /* The twins' responses to each other still feed the recommendation, but they are no longer played back or shown (Build 43). Wait at most 12 seconds for them. */
+  const finalP = Promise.race([r1P, new Promise(r=>setTimeout(()=>r(null), 12000))]).then(r1=>agCall(agFinalPrompt(c, scn.views, [r1].filter(Boolean), qa), 'default', true));
   finalP.catch(()=>{});
-  /* 4. Play each round back exactly as it happened. */
-  const play = async (r, i) => { if(!r) return; scn.rounds.push(r); const pr = r.reactions.find(x=>x.id===r.pick);
-    scn.tensions.push({a:r.focus, aSays:r.claim, b:r.pick, bSays:pr.say, res:r.res});
-    await lumaSpeak(i ? `${agFirst(r.focus)}'s response is now on the table. I am asking every twin to react to it.` : `I am putting ${agFirst(r.focus)}'s point to the table, and asking every twin to react.`);
-    setTalker(r.focus, r.reactions.map(x=>x.id)); say(r.focus, esc(r.claim)); await wait(2600); say(r.focus, '');
-    for(const x of r.reactions){ setTalker(x.id, []); say(x.id, `<b>${AG_STANCE[x.stance]}.</b> ${esc(x.say)}`); await wait(2300); say(x.id, ''); }
-    stopDebate();
-    $('#s3').insertAdjacentHTML('beforeend', '<div class="tpair">' + renderRound(r, i) + agreeBlock('t'+i, r.res) + '</div>');
-    ids.forEach(id=>onState(id, 'done', id===r.pick ? 'Carried forward' : 'Responded'));
-    await lumaSpeak(`I heard every response. ${agFirst(r.pick)}'s moves us furthest. ${r.res}`); if(S.ok) say('luma',''); };
-  $('#lumaLine').textContent = 'The twins are responding to each other.'; if(S.ok) say('luma','The twins are responding to each other…');
-  await play(await r1P, 0); if(!running) return null;
-  await play(await r2P, 1); if(!running) return null;
+  ids.forEach(id=>onState(id, 'done', 'View shared')); stopDebate();
   /* 5. Luma writes the recommendation from what was actually said. */
   $('#lumaLine').textContent = 'Coach Luma is drawing the recommendation from what the twins said.'; if(S.ok){ say('luma','Drawing the recommendation together…'); S.lumaBusy = true; }
   let d; try{ d = await finalP; }catch(e){ if(S.ok) S.lumaBusy = false; return fail(e); }
@@ -1938,7 +1926,7 @@ async function run0(){
   if(S.ok) say('luma','');
   for(const v of scn.views){ $('#s2').insertAdjacentHTML('beforeend', renderView(v)); setSeat(v.id,'done','View shared'); }
   await wait(500);
-  for(const t of scn.tensions){
+  for(const t of []){
     setTalker(t.a, [t.b]);
     say(t.a,esc(t.aSays));
     await wait(2000);
@@ -2677,6 +2665,7 @@ function pfRoomHTML(){ const me = pfMe(), seat = pfMySeat();
   const newN = pfNew(me);
   return pfHead(`Welcome, ${pfFirst(me)}.`, 'Give the other partners the gift of honest feedback. Each gift makes their digital twin more like them.') + `<div class="pfbody">
   ${newN ? `<button type="button" class="pfbanner blink" data-go="mine"><b>You have ${newN} new gift${newN>1?'s':''} of feedback.</b> Open it with Coach Luma.</button>` : ''}
+  <div class="pfrow pftop"><button type="button" class="pfbtn" data-go="arch">Solution architecture</button><button type="button" class="pfbtn" data-go="fb">Feedback archive${(()=>{ try{ const n = fbItems().length; return n ? ' · '+n : ''; }catch(e){ return ''; } })()}</button><button type="button" class="pfbtn ghost" data-go="records">Records: what is stored</button></div>
   ${PF.owner ? pfPendingHTML() : ''}
   <div class="pfcards">${PIDS.map(id=>{ const mine = id===me, owe = pfOwes(me,id), req = pfReqs().find(r=>r.partner===id), sh = pfShared(id), seated = pfSeats().some(s=>s.partner===id && s.ok);
     return `<div class="pfcard ${mine?'mine':''}"><img src="${FACES[id]}" alt=""><b>${esc(PARTNERS[id].name)}${mine?' (you)':''}</b><span>${esc(PARTNERS[id].title)}${seated?'':' · not signed in yet'}</span>${pfFreshPill(id)}
@@ -2686,7 +2675,6 @@ function pfRoomHTML(){ const me = pfMe(), seat = pfMySeat();
       ${sh.length ? `<details class="pfshared"><summary>Shared by ${esc(pfFirst(id))} (${sh.length})</summary><ul>${sh.map(x=>`<li><i>${esc(PF_TAGS[x.tag]||'Insight')}</i> ${esc(x.text)}</li>`).join('')}</ul></details>` : ''}</div>`; }).join('')}</div>
   <div id="pfMsg" class="pfmsg" role="status"></div>
   ${pfGridHTML()}
-  <div class="pfrow"><button type="button" class="pfbtn" data-go="fb">Feedback archive${(()=>{ try{ const n = fbItems().length; return n ? ' · '+n : ''; }catch(e){ return ''; } })()}</button><button type="button" class="pfbtn ghost" data-go="records">Records: what is stored</button><button type="button" class="pfbtn ghost" data-go="arch">Solution architecture</button></div>
   <p class="pffine">What a partner writes about you is shown only to you, unless you switch on Share. Blind spots are never shown or spoken to visitors, guests or members.</p></div>`; }
 function pfPendingHTML(){ const ps = pfSeats().filter(s=>!s.ok); if(!ps.length) return '';
   return `<div class="pfpend"><b>Seat requests to confirm</b>${ps.map(s=>`<div class="pfrow"><span>Someone signed in asks for <b>${esc(PARTNERS[s.partner].name)}</b>'s seat (${esc(kDate(s.ts))}).</span><button type="button" class="pfbtn" data-okseat="${esc(s.id)}">Confirm</button><button type="button" class="pflink" data-noseat="${esc(s.id)}">Decline</button></div>`).join('')}<p class="pffine">Confirm only when you know the partner has just asked for it.</p></div>`; }
@@ -3547,6 +3535,7 @@ pfDlg.addEventListener('click', async e=>{ if(PF.view !== 'fb') return;
     FB.busy = false; if(PF.view === 'fb') pfRender(); } });
 
 const BUILDS = [
+  {n:43, d:'29 Nov 2026', t:'Straight to the recommendation', c:['The two short partner-to-partner agreements are no longer played or shown. After your answers the council goes straight to the recommendation','Sessions are shorter, with fewer AI calls','The one-pager, PDF and council report no longer carry those agreements','Partners Only: Solution architecture, Feedback archive and Records now sit at the top of the window']},
   {n:42, d:'29 Nov 2026', t:'Feedback button everywhere', c:['A Feedback button stays on the right edge of every screen and pop-up','Each note is saved with who sent it, when, the type and the screen they were on','Partners Only has a Feedback archive: counts, newest first, filters, a saved summary and a spreadsheet download','My profile fills in your name from your sign-up']},
   {n:41, d:'28 Nov 2026', t:'An obvious place to start', c:['The role panel is now a glowing orange Start here box with two numbered steps: pick your role, then pick your situation','The glow stops once your first question is with the council','On phones and smaller screens the Start here box now comes first, above the boardroom','The one-pager and My profile now have a Close button at the bottom right','My profile fills in your name from your sign-up, so you do not type it again']},
   {n:40, d:'28 Nov 2026', t:'Landing page and solution architecture', c:['New Synergies4 landing page: signed-out visitors to the member site see it first, with sign-up, sign-in and a look-around option. About the council in the footer reopens it','Partners Only has a new Solution architecture page: one landscape picture of every platform and service the council runs on','Pick one of seven use cases and the picture plays it step by step, showing where logins, questions, scores, feedback, emails and files travel']},
