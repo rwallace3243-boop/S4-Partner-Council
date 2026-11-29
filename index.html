@@ -750,6 +750,7 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
 .ld-fine{font-size:13.5px;color:#4F627C;margin:0}
 @media (max-width:800px){.ld-story{grid-template-columns:minmax(0,1fr);gap:16px}.ld-story li{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:14px;text-align:left;align-items:center}.ld-story li .ld-ic{grid-row:1 / span 2;margin:0}.ld-story li::after,.ld-story li::before{display:none}.ld-story b{align-self:end}.ld-story span{align-self:start;margin:0}.ld-perh{align-items:flex-start}.ld-av{width:60px;height:60px;font-size:20px}}
 .ld-sub b{color:#fff}.ld-pts{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px;max-width:38em}.ld-pts li{position:relative;padding-left:20px;font-size:clamp(16px,1.4vw,19px);line-height:1.45;color:#D6E6F7}.ld-pts li::before{content:"";position:absolute;left:0;top:.55em;width:9px;height:9px;border-radius:50%;background:#F26B21}.ld-pts b{color:#FF9A5C;text-transform:uppercase;letter-spacing:.06em;font-size:.82em;margin-right:8px;font-family:var(--display)}.ld-tag{font-family:var(--display);font-weight:800;font-size:clamp(17px,1.6vw,21px);color:#fff;margin:0 0 24px}
+.ld-go{display:none}#landing.in .ld-go{display:inline-block}#landing.in [data-ld="signup"],#landing.in [data-ld="signin"],#landing.in .ld-link.under,#landing.in .ld-look{display:none}.brand .logo{cursor:pointer}
 #proom.wide{width:min(1360px,calc(100vw - 16px));max-width:none}
 .archuc{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.archtab{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer}
 .archtab[aria-selected="true"]{background:#002F5F;border-color:#002F5F;color:#fff}
@@ -828,7 +829,7 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
     </div>
     <div class="hint" id="hint">Type or say it, then press Enter. Shift plus Enter starts a new line.</div>
   </form>
-    <div class="topr"><button type="button" class="pfdoor mb" id="arDoor" hidden>Question archive</button><button type="button" class="pfdoor mb" id="mbDoor" hidden>Members</button><button type="button" class="pfdoor" id="pfDoor" hidden>Partners Only</button><button type="button" class="pfdoor mb" id="meDoor" hidden>My profile</button><button type="button" class="build" id="buildBtn" aria-haspopup="dialog" title="Version and build history">Build</button></div>
+    <div class="topr"><button type="button" class="pfdoor mb" id="homeBtn" title="Back to the welcome page">Home</button><button type="button" class="pfdoor mb" id="arDoor" hidden>Question archive</button><button type="button" class="pfdoor mb" id="mbDoor" hidden>Members</button><button type="button" class="pfdoor" id="pfDoor" hidden>Partners Only</button><button type="button" class="pfdoor mb" id="meDoor" hidden>My profile</button><button type="button" class="build" id="buildBtn" aria-haspopup="dialog" title="Version and build history">Build</button></div>
   </div>
 
 
@@ -891,7 +892,7 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
   <dialog id="builds" aria-labelledby="buildsH"><div class="bd"><div class="bdh"><div><div class="eyebrow">Version</div><h2 id="buildsH">Build history</h2></div><button type="button" class="px" aria-label="Close">×</button></div><ol id="buildList"></ol></div></dialog>
 <footer><a href="#welcome" id="aboutLink">About the council</a> · Synergies4 Partner Advisory Council · V1 concept prototype · Twin views come from Draft 1.0 Evidence-Based Digital Twin profiles and stay labeled inferred until each partner reviews and approves them.</footer>
 <section id="landing" hidden aria-labelledby="ldH">
-  <div class="ld-top"><img class="ld-logo" id="ldLogo" alt="Synergies4 AI Consulting"><div class="ld-topr"><button type="button" class="ld-link" data-ld="signin">Sign in</button><button type="button" class="ld-btn sm" data-ld="signup">Create your login</button></div></div>
+  <div class="ld-top"><img class="ld-logo" id="ldLogo" alt="Synergies4 AI Consulting"><div class="ld-topr"><button type="button" class="ld-link" data-ld="signin">Sign in</button><button type="button" class="ld-btn sm" data-ld="signup">Create your login</button><button type="button" class="ld-btn sm ld-go" data-ld="enter">Go to the boardroom</button></div></div>
   <div class="ld-hero">
     <div class="ld-copy">
       <div class="ld-eye">Synergies4 Partner AI Council</div>
@@ -899,7 +900,7 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
       <p class="ld-sub">Most AI gives you generic, watered-down advice, because it tries to agree with you. <b>We built the opposite: a boardroom that actually pushes back.</b></p>
       <ul class="ld-pts"><li><b>The setup</b> You bring your single hardest business problem.</li><li><b>The debate</b> Five Synergies4 partner digital twins battle it out using their real-world mental models.</li><li><b>The payoff</b> Coach Luma turns the argument into concrete steps you can take this week.</li></ul>
       <p class="ld-tag">No fluff. No scheduling headaches. Just an unfair advantage in your pocket.</p>
-      <div class="ld-cta"><button type="button" class="ld-btn" data-ld="signup">Create your member login</button><button type="button" class="ld-btn ghost" data-ld="signin">Sign in</button></div>
+      <div class="ld-cta"><button type="button" class="ld-btn" data-ld="signup">Create your member login</button><button type="button" class="ld-btn ghost" data-ld="signin">Sign in</button><button type="button" class="ld-btn ld-go" data-ld="enter">Go to the boardroom</button></div>
       <button type="button" class="ld-link under" data-ld="enter">Look around the boardroom first</button>
     </div>
     <div class="ld-table" aria-hidden="true"><div class="ld-oval"><img class="ld-luma" data-face="luma" alt=""><span>Coach Luma</span></div>
@@ -931,7 +932,7 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
       <div><h3>Yours to keep</h3><p>Download the one-page conclusion, the council report, and a knowledge report of what you have shown you know.</p></div>
     </div></div>
   <div class="ld-band alt"><h2>The partners at the table</h2><div class="ld-people" id="ldPeople"></div></div>
-  <div class="ld-final"><h2>Stuck on a tough call? Don’t guess.<br>Let our partners argue about it.</h2><div class="ld-cta"><button type="button" class="ld-btn" data-ld="signup">Create your member login</button><button type="button" class="ld-btn ghost" data-ld="enter">Look around first</button></div>
+  <div class="ld-final"><h2>Stuck on a tough call? Don’t guess.<br>Let our partners argue about it.</h2><div class="ld-cta"><button type="button" class="ld-btn" data-ld="signup">Create your member login</button><button type="button" class="ld-btn ghost ld-look" data-ld="enter">Look around first</button><button type="button" class="ld-btn ld-go" data-ld="enter">Go to the boardroom</button></div>
     <p>Twin views are written by AI and stay labeled inferred until each partner reviews and approves them.</p></div>
 </section>
 
@@ -3606,14 +3607,14 @@ meDlg.addEventListener('click', async e=>{
   const fill = () => { if(filled) return; filled = true; L.querySelector('#ldLogo').src = LOGOS.fullDark;
     L.querySelectorAll('[data-face]').forEach(i=>{ i.src = FACES[i.dataset.face] || ''; });
     const pp = L.querySelector('#ldPeople'); ['chris','robert','raymond','sohaib','rance'].forEach(id=>{ const d = document.createElement('div'), im = document.createElement('img'), b = document.createElement('b'), sp = document.createElement('span'); im.src = FACES[id]; im.alt = ''; b.textContent = PARTNERS[id].name; sp.textContent = PARTNERS[id].title; d.append(im, b, sp); pp.appendChild(d); }); };
-  const show = () => { fill(); L.hidden = false; L.scrollTop = 0; document.documentElement.style.overflow = 'hidden'; };
+  const show = () => { fill(); L.classList.toggle('in', !!(K.me && K.me.id)); L.hidden = false; L.scrollTop = 0; document.documentElement.style.overflow = 'hidden'; };
   const hide = () => { L.hidden = true; document.documentElement.style.overflow = ''; };
   window.s4ShowLanding = show; window.s4HideLanding = hide;
   L.addEventListener('click', e=>{ const b = e.target.closest('[data-ld]'); if(!b) return; const k = b.dataset.ld;
     if(k === 'enter'){ hide(); try{ sessionStorage.setItem('s4landed','1'); }catch(err){} return; }
     const fn = k === 'signup' ? window.__s4signUp : window.__s4signIn;
     if(fn) fn(); else { hide(); $('#hint').textContent = window.__standalone ? 'Sign-in is loading. Use the Members button at the bottom right in a moment.' : 'You are already signed in through Claude. Ask your question on the note.'; } });
-  document.addEventListener('click', e=>{ if(e.target.closest('#aboutLink')){ e.preventDefault(); show(); } });
+  document.addEventListener('click', e=>{ if(e.target.closest('#aboutLink, #homeBtn, .brand .logo')){ if(running && e.target.closest('.brand .logo')) return; e.preventDefault(); show(); } });
   let signedIn = false, landed = false; try{ signedIn = Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)); landed = sessionStorage.getItem('s4landed') === '1'; }catch(err){}
   if(location.hash === '#welcome' || (window.__standalone && !signedIn && !landed)) show(); })();
 /* ---------- Partners Only: solution architecture, one landscape page that plays each use case ---------- */
@@ -3785,7 +3786,7 @@ pfDlg.addEventListener('click', async e=>{ if(PF.view !== 'fb') return;
     FB.busy = false; if(PF.view === 'fb') pfRender(); } });
 
 const BUILDS = [
-  {n:48, d:'29 Nov 2026', t:'Sharper landing page words', c:['New landing page wording, from a friend of Synergies4: Bring the headache. Leave with the playbook','The page now leads with what makes the council different: a boardroom that pushes back','When a partner opens the Question archive, older questions are brought in automatically']},
+  {n:48, d:'29 Nov 2026', t:'Sharper landing page words', c:['New landing page wording, from a friend of Synergies4: Bring the headache. Leave with the playbook','The page now leads with what makes the council different: a boardroom that pushes back','When a partner opens the Question archive, older questions are brought in automatically','A Home button at the top right, and the Synergies4 logo, take you back to the welcome page. From there, Go to the boardroom brings you back']},
   {n:47, d:'29 Nov 2026', t:'Question archive', c:['New Question archive, top right and in Members: every question put to the council, hot topic or custom, with what the council recommended','Company names, people and personal details are removed by AI before anything is added. The original wording is never stored in the archive','Search, filter by topic, role, industry, date and type, and group by any of them','Ask the council this puts an archived question back on the table','Members no longer see each other\'s original questions. Partners still do, and can hide any archive entry']},
   {n:46, d:'29 Nov 2026', t:'Debate summary and guest highlights', c:['Coach Luma now gives a short spoken summary of what the table is debating: the point on the table and who pushes back. No mini-conclusions','The right panel shows that debate under What the council is debating','A guest expert\'s view and responses are highlighted in orange as Guest contribution','The recommendation says what the guest added']},
   {n:45, d:'29 Nov 2026', t:'Guest expert and Digital Twin document', c:['Invite one guest expert to the table: name a well-known expert or describe the kind you need','Coach Luma researches them and builds their background, experience and way of thinking, then seats them as their own AI agent','The guest is clearly marked temporary and AI-built, not the real person, and stays for this visit only','One guest at a time. A new guest replaces the current one','My profile has a new Digital Twin document section: copy a prompt into Copilot in Outlook, it writes a portrait of how you think and work from your own emails, chats and meetings, then you upload it here','The council uses a short summary of that document to fit its advice to you. Partners can also teach their twin from it']},
