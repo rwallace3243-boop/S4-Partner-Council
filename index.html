@@ -760,6 +760,22 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
 @keyframes startglow{0%,100%{box-shadow:0 0 0 0 rgba(242,107,33,.45)}50%{box-shadow:0 0 0 12px rgba(242,107,33,0)}}@keyframes startpop{50%{transform:scale(1.07)}}
 @media (prefers-reduced-motion:reduce){.picker.start,.picker.start .startbadge{animation:none}}
 .dlgclose{margin-left:auto}
+#fbBtn{position:fixed;right:0;top:56%;z-index:2147483000;transform:rotate(-90deg) translate(50%,0);transform-origin:right bottom;border:0;border-radius:12px 12px 0 0;padding:10px 20px;background:#F26A21;color:#fff;font-family:var(--display);font-weight:800;font-size:16px;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 6px 20px rgba(10,30,70,.35);cursor:pointer}
+#fbBtn:hover,#fbBtn:focus-visible{background:#d9560f}#fbBtn[hidden]{display:none}
+#fbdlg{border:0;border-radius:18px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 32px);background:var(--surface,#fff);color:var(--ink);font-size:16px}#fbdlg::backdrop{background:rgba(0,20,45,.6)}
+#fbdlg .bd{padding:22px 24px}#fbdlg .bdh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}#fbdlg h2{margin:2px 0 0;font-size:26px}#fbdlg .px{border:0;background:transparent;font-size:26px;line-height:1;color:inherit;cursor:pointer}
+#fbdlg .fbabout{margin:10px 0 12px;font-size:15px;color:var(--muted)}#fbdlg .melab{display:block;font-weight:700;font-size:16px;margin:14px 0 6px}
+#fbdlg textarea{width:100%;box-sizing:border-box;min-height:130px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:17px;background:transparent;color:inherit;resize:vertical}
+#fbdlg .krow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}#fbdlg .btn{font-size:16px;padding:12px 22px}#fbdlg .fbfine{font-size:13.5px;color:var(--muted);margin:12px 0 0}
+#fbdlg .fbdone{text-align:center;padding:14px 0}#fbdlg .fbcheck{width:64px;height:64px;border-radius:50%;background:#1E8E5A;color:#fff;font-size:36px;line-height:64px;margin:0 auto 10px}#fbdlg .fbdone p{font-size:17px;margin:6px 0 18px}#fbdlg .fbdone .dlgclose{margin:0 auto}
+.fbkinds{display:flex;flex-wrap:wrap;gap:8px}.fbk{border:2px solid var(--line);border-radius:999px;padding:8px 16px;background:transparent;color:inherit;font:inherit;font-weight:700;font-size:15px;cursor:pointer}.fbk.on{background:#0A1F3C;border-color:#0A1F3C;color:#fff}
+.fbarch .fbtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0}.fbarch .fbtiles div{border:1px solid var(--line);border-radius:14px;padding:12px 14px}.fbarch .fbtiles b{display:block;font-family:var(--display);font-size:30px;line-height:1.1}.fbarch .fbtiles span{font-size:14px;color:var(--muted)}
+.fbarch .fbtop{font-size:16px;margin:0 0 12px}.fbarch .fbsum{border:2px solid #F26A21;border-radius:14px;padding:14px 16px;margin:0 0 12px}.fbarch .fbsumh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:16px}.fbarch .fbsumh time{font-size:13.5px;color:var(--muted)}
+.fbarch .fbsum p{font-size:17px;margin:8px 0}.fbarch .fbsum h4{margin:12px 0 4px;font-size:15px}.fbarch .fbsum li{font-size:16px;margin:4px 0}.fbarch .fbsum li span{display:block;color:var(--muted);font-size:14.5px}
+.fbarch .fbold{margin:0 0 12px}.fbarch .fbold summary{cursor:pointer;font-weight:700;font-size:15px;margin-bottom:8px}
+.fblist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}.fblist li{border:1px solid var(--line);border-left:6px solid #7A8AA0;border-radius:12px;padding:10px 14px}.fblist li.k-problem{border-left-color:#C8372D}.fblist li.k-idea{border-left-color:#F26A21}.fblist li.k-praise{border-left-color:#1E8E5A}.fblist li.k-rec{border-left-color:#1F5FBF}
+.fblist .fbmeta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;font-size:14px;color:var(--muted)}.fblist .fbmeta b{color:var(--ink);font-size:15px}.fblist .fbmeta time{margin-left:auto}.fblist .fbtag{font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:12px;color:var(--ink)}
+.fblist p{margin:6px 0 0;font-size:17px;line-height:1.45;white-space:pre-wrap}.fblist .fbq{font-size:14px;color:var(--muted)}
 </style>
 
 <div class="wrap">
@@ -2670,7 +2686,7 @@ function pfRoomHTML(){ const me = pfMe(), seat = pfMySeat();
       ${sh.length ? `<details class="pfshared"><summary>Shared by ${esc(pfFirst(id))} (${sh.length})</summary><ul>${sh.map(x=>`<li><i>${esc(PF_TAGS[x.tag]||'Insight')}</i> ${esc(x.text)}</li>`).join('')}</ul></details>` : ''}</div>`; }).join('')}</div>
   <div id="pfMsg" class="pfmsg" role="status"></div>
   ${pfGridHTML()}
-  <div class="pfrow"><button type="button" class="pfbtn ghost" data-go="records">Records: what is stored</button><button type="button" class="pfbtn ghost" data-go="arch">Solution architecture</button></div>
+  <div class="pfrow"><button type="button" class="pfbtn" data-go="fb">Feedback archive${(()=>{ try{ const n = fbItems().length; return n ? ' · '+n : ''; }catch(e){ return ''; } })()}</button><button type="button" class="pfbtn ghost" data-go="records">Records: what is stored</button><button type="button" class="pfbtn ghost" data-go="arch">Solution architecture</button></div>
   <p class="pffine">What a partner writes about you is shown only to you, unless you switch on Share. Blind spots are never shown or spoken to visitors, guests or members.</p></div>`; }
 function pfPendingHTML(){ const ps = pfSeats().filter(s=>!s.ok); if(!ps.length) return '';
   return `<div class="pfpend"><b>Seat requests to confirm</b>${ps.map(s=>`<div class="pfrow"><span>Someone signed in asks for <b>${esc(PARTNERS[s.partner].name)}</b>'s seat (${esc(kDate(s.ts))}).</span><button type="button" class="pfbtn" data-okseat="${esc(s.id)}">Confirm</button><button type="button" class="pflink" data-noseat="${esc(s.id)}">Decline</button></div>`).join('')}<p class="pffine">Confirm only when you know the partner has just asked for it.</p></div>`; }
@@ -2778,7 +2794,7 @@ function pfMineHTML(){ const me = pfMe(), gs = pfGifts().filter(g=>g.to===me), g
 async function pfMarkSeen(){ const me = pfMe(); for(const g of pfGifts().filter(x=>x.to===me && !x.seen)){ try{ await pfCol().doc(g.id).update({seen:true, seenAt:Date.now()}); }catch(e){} } }
 
 function pfRender(){ pfDlg.classList.toggle('wide', PF.view==='arch'); if(PF.view==='arch' && pfMe()){ pfDlg.innerHTML = `<div class="pfwrap">${pfArchHTML()}</div>`; archStart(); return; } archStop();
-  pfDlg.innerHTML = `<div class="pfwrap">${PF.view==='session' && PF.ses ? pfSesHTML() : PF.view==='mine' && pfMe() ? pfMineHTML() : PF.view==='walk' && PF.walk && pfMe() ? pfWalkHTML() : PF.view==='records' && pfMe() ? pfRecordsHTML() : pfRoomHTML()}</div>`; }
+  pfDlg.innerHTML = `<div class="pfwrap">${PF.view==='session' && PF.ses ? pfSesHTML() : PF.view==='mine' && pfMe() ? pfMineHTML() : PF.view==='walk' && PF.walk && pfMe() ? pfWalkHTML() : PF.view==='fb' && pfMe() ? pfFbHTML() : PF.view==='records' && pfMe() ? pfRecordsHTML() : pfRoomHTML()}</div>`; }
 pfDlg.addEventListener('click', async e=>{ const t = e.target, me = pfMe(), uid = K.me && K.me.id, q = sel => t.closest(sel);
   let b;
   if((b = q('[data-claim]'))){ if(!uid) return; const id = b.dataset.claim; try{ await pfCol().doc('seat_'+id+'_'+uid.replace(/[^A-Za-z0-9_\-]/g,'').slice(0,60)).set({kind:'seat', partner:id, uid, ok:PF.owner, ts:Date.now()}); hLog('event',{ev:PF.owner?'seat_confirmed':'seat_claimed', to:id}); }catch(err){} return; }
@@ -2820,7 +2836,7 @@ function hSession(){ try{ const scn = SCN, r = scn && scn.rec; if(!r) return; co
     headline:c(r.headline,300), steps:(r.steps||[]).slice(0,8).map(x=>c(x,400)), agree:c(r.agree,500), open:(r.open||[]).slice(0,6).map(x=>c(x,300)),
     tensions:(scn.tensions||[]).slice(0,4).map(t=>({a:t.a, b:t.b, aSays:c(rpPlain(t.aSays),400), bSays:c(rpPlain(t.bSays),400), res:c(rpPlain(t.res),400)})), views:(scn.views||[]).slice(0,8).map(v=>({id:v.id, say:c(v.say,500)})), rounds:(scn.rounds||[]).slice(0,4).map(r=>({focus:r.focus, claim:c(r.claim,400), why:c(r.why,300), pick:r.pick, pickWhy:c(r.pickWhy,300), res:c(r.res,400), reactions:r.reactions.slice(0,8).map(x=>({id:x.id, stance:x.stance, say:c(x.say,400)}))}))}; RP.last = rec; RP.ref = null; hLog('session', rec); mbSaveSession(rec); }catch(e){} }
 function hWatch(){ try{ K.db.collection('history').limit(600).onSnapshot(snap=>{ HIST.docs = snap.docs.map(d=>Object.assign({id:d.id}, d.data()||{})).sort((a,b)=>(b.ts||0)-(a.ts||0)); HIST.ready = true; if(pfDlg.open && PF.view==='records') pfRender(); }, ()=>{}); }catch(e){} }
-const H_EV = {seat_claimed:'asked for a seat', seat_confirmed:'seat confirmed', request:'requested feedback', request_closed:'closed a feedback request', gift:'gave feedback', gift_read:'read their feedback', share:'changed what is shared', reply:'replied to feedback', pdf:'downloaded a feedback PDF', walk:'walked through their feedback with Luma', member_joined:'signed up as a member', custom_role:'researched hot topics for their own role', member_feedback:'gave feedback on a recommendation', step_score:'scored a recommended step', resume:'added a resume', knowledge_report:'created their knowledge report', luma_question:'asked Coach Luma about a recommendation', twin_approved:'approved their twin on a member question', twin_adjusted:'adjusted their twin on a member question', action:'updated an action', trend:'ran a trend scan', export:'exported the records'};
+const H_EV = {seat_claimed:'asked for a seat', seat_confirmed:'seat confirmed', request:'requested feedback', request_closed:'closed a feedback request', gift:'gave feedback', gift_read:'read their feedback', share:'changed what is shared', reply:'replied to feedback', pdf:'downloaded a feedback PDF', walk:'walked through their feedback with Luma', member_joined:'signed up as a member', custom_role:'researched hot topics for their own role', member_feedback:'gave feedback on a recommendation', app_feedback:'sent feedback', fb_summary:'summarized the feedback', step_score:'scored a recommended step', resume:'added a resume', knowledge_report:'created their knowledge report', luma_question:'asked Coach Luma about a recommendation', twin_approved:'approved their twin on a member question', twin_adjusted:'adjusted their twin on a member question', action:'updated an action', trend:'ran a trend scan', export:'exported the records'};
 function hLine(h){ const who = h.by ? pfFirst(h.by) : 'A signed-in viewer';
   if(h.type==='report') return `<b>Council report</b> · ${esc(h.headline||'')}<br><span>On: “${esc(String(h.question||'').slice(0,140))}”</span>`;
   if(h.type==='session') return `<b>Council session</b> · “${esc(String(h.question||'').slice(0,140))}”<br><span>Recommendation: ${esc(h.headline||'')}${h.sample?' (prepared sample)':''}</span>`;
@@ -3463,7 +3479,75 @@ pfDlg.addEventListener('click', e=>{ if(PF.view !== 'arch') return; const tb = e
   if(e.target.closest('#archNext')){ ARCH.play = false; pfDlg.querySelector('#archPlay').textContent = 'Play'; archStop(); archStep(ARCH.step+1); return; }
   const li = e.target.closest('[data-ast]'); if(li){ ARCH.play = false; pfDlg.querySelector('#archPlay').textContent = 'Play'; archStop(); archStep(+li.dataset.ast); } });
 pfDlg.addEventListener('close', archStop);
+/* ---------- Feedback button on every screen, and the partners' feedback archive ---------- */
+const FB = {kind:'idea', screen:'', filter:'all', busy:false, err:''};
+const FB_KINDS = {idea:'Idea', problem:'Problem', praise:'I like this', question:'Question', rec:'On a recommendation'};
+const FB_DRAFT = 's4fbdraft';
+const fbBtn = document.createElement('button'); fbBtn.type = 'button'; fbBtn.id = 'fbBtn'; fbBtn.textContent = 'Feedback'; fbBtn.setAttribute('aria-haspopup','dialog'); document.body.appendChild(fbBtn);
+const fbDlg = document.createElement('dialog'); fbDlg.id = 'fbdlg'; fbDlg.setAttribute('aria-labelledby','fbH'); document.body.appendChild(fbDlg);
+function fbTop(){ let a = []; try{ a = [...document.querySelectorAll('dialog[open]')].filter(d=>d !== fbDlg && d.matches(':modal')); }catch(e){} return a.pop() || null; }
+function fbScreen(){ const d = fbTop(); if(d){ const h = d.querySelector('h2,h3'); return ((h && h.textContent.replace(/\s+/g,' ').trim()) || d.id || 'Pop-up').slice(0,60); }
+  const l = document.getElementById('landing'); return l && !l.hidden ? 'Welcome page' : 'Boardroom'; }
+function fbPlace(){ const host = fbTop() || document.body; if(fbBtn.parentNode !== host) host.appendChild(fbBtn); fbBtn.hidden = fbDlg.open; }
+setInterval(fbPlace, 350);
+function fbHTML(){ let draft = ''; try{ draft = localStorage.getItem(FB_DRAFT) || ''; }catch(e){}
+  return `<div class="bd"><div class="bdh"><div><div class="eyebrow">Tell the partners</div><h2 id="fbH">Send feedback</h2></div><button type="button" class="px" aria-label="Close">×</button></div>
+  <p class="fbabout">About: <b>${esc(FB.screen)}</b></p>
+  <div class="fbkinds" role="group" aria-label="What kind of feedback">${['idea','problem','praise','question'].map(k=>`<button type="button" class="fbk${FB.kind===k?' on':''}" data-fbk="${k}" aria-pressed="${FB.kind===k}">${esc(FB_KINDS[k])}</button>`).join('')}</div>
+  <label class="melab" for="fbText">What should we know?</label><textarea id="fbText" maxlength="1500" placeholder="Type it the way you would say it.">${esc(draft)}</textarea>
+  <div class="krow"><button type="button" class="btn" id="fbSend">Send feedback</button><span id="fbMsg" role="status"></span><button class="btn ghost dlgclose" type="button">Close</button></div>
+  <p class="fbfine">Saved with your name, the date and the screen you were on. The partners review every note.</p></div>`; }
+function fbOpen(){ FB.screen = fbScreen(); fbDlg.innerHTML = fbHTML(); if(!fbDlg.open) fbDlg.showModal(); fbPlace(); const t = fbDlg.querySelector('#fbText'); if(t) t.focus(); }
+fbBtn.addEventListener('click', e=>{ e.stopPropagation(); fbOpen(); });
+fbDlg.addEventListener('input', e=>{ if(e.target.id === 'fbText'){ try{ localStorage.setItem(FB_DRAFT, e.target.value); }catch(_){} } });
+fbDlg.addEventListener('click', async e=>{ if(e.target === fbDlg || e.target.closest('.px')){ fbDlg.close(); return; }
+  const k = e.target.closest('[data-fbk]'); if(k){ FB.kind = k.dataset.fbk; fbDlg.querySelectorAll('[data-fbk]').forEach(b=>{ const on = b === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); return; }
+  if(!e.target.closest('#fbSend')) return;
+  const ta = fbDlg.querySelector('#fbText'), msg = fbDlg.querySelector('#fbMsg'), btn = fbDlg.querySelector('#fbSend'), text = ta.value.replace(/\s+\n/g,'\n').trim().slice(0,1500);
+  if(!text){ msg.textContent = 'Type your feedback first.'; ta.focus(); return; }
+  if(!K.db || !(K.me && K.me.id) || K.canWrite === false){ msg.textContent = 'Please sign in to send it. Your note is kept here until you do.'; return; }
+  const who = (K.me && K.me.name) || window.__s4email || 'A member';
+  btn.disabled = true; msg.textContent = 'Saving…';
+  try{ await K.db.collection('history').add({type:'event', ev:'app_feedback', ts:Date.now(), byId:K.me.id, by:(typeof pfMe === 'function' && pfMe()) || '', build:BUILDS[0].n, kind:FB.kind, screen:FB.screen, who:String(who).slice(0,120), text, note:(who+' · '+FB_KINDS[FB.kind]+' · '+FB.screen+': '+text).slice(0,1500)});
+    try{ localStorage.removeItem(FB_DRAFT); }catch(_){}
+    fbDlg.querySelector('.bd').innerHTML = `<div class="fbdone"><div class="fbcheck" aria-hidden="true">✓</div><h2 id="fbH">Saved. Thank you.</h2><p>The partners will see your feedback.</p><button class="btn dlgclose" type="button">Close</button></div>`;
+  }catch(err){ btn.disabled = false; msg.textContent = 'Could not save it. Please try again.'; } });
+
+/* Partners Only: every piece of feedback in one place, newest first, with a summary that is kept. */
+function fbItems(){ return HIST.docs.filter(h=>h.type === 'event' && (h.ev === 'app_feedback' || h.ev === 'member_feedback')).map(h=> h.ev === 'app_feedback'
+  ? {ts:h.ts, kind:FB_KINDS[h.kind] ? h.kind : 'idea', screen:h.screen || '', who:h.who || h.by || 'A member', text:h.text || h.note || '', build:h.build}
+  : {ts:h.ts, kind:'rec', screen:'Recommendation', who:String(h.note||'').split(': ')[0].slice(0,60) || 'A member', text:String(h.note||'').split(': ').slice(1).join(': ') || h.note || '', build:h.build, question:h.question || ''}); }
+function fbSums(){ return HIST.docs.filter(h=>h.type === 'event' && h.ev === 'fb_summary' && h.summary); }
+function fbSumHTML(s){ return `<div class="fbsum"><div class="fbsumh"><b>Summary of ${esc(s.n||'')} notes</b><time>${esc(kDate(s.ts))}${s.by ? ' · by '+esc(pfFirst(s.by)||s.by) : ''}</time></div><p>${esc(s.summary)}</p>
+  ${(s.themes||[]).length ? `<h4>What people keep saying</h4><ul>${s.themes.map(t=>`<li><b>${esc(t.theme||'')}</b>${t.count ? ' ('+esc(t.count)+')' : ''}${t.example ? `<span>“${esc(t.example)}”</span>` : ''}</li>`).join('')}</ul>` : ''}
+  ${(s.actions||[]).length ? `<h4>Suggested fixes, most important first</h4><ol>${s.actions.map(a=>`<li>${esc(a)}</li>`).join('')}</ol>` : ''}</div>`; }
+function pfFbHTML(){ const all = fbItems(), wk = Date.now() - 7*864e5, sums = fbSums(), cnt = k => all.filter(x=>x.kind === k).length;
+  const list = FB.filter === 'all' ? all : all.filter(x=>x.kind === FB.filter);
+  const scr = {}; all.forEach(x=>{ if(x.screen) scr[x.screen] = (scr[x.screen]||0) + 1; }); const top = Object.entries(scr).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const tm = t => `${kDate(t)} ${new Date(t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}`;
+  return pfHead('Feedback archive', 'Every note sent with the Feedback button or on a recommendation. Newest first.') + `<div class="pfbody fbarch">
+  <div class="pfrow"><button type="button" class="pfbtn ghost" data-go="room">Back to the room</button>${CAP.sample && all.length ? `<button type="button" class="pfbtn" id="fbSumBtn"${FB.busy?' disabled':''}>${FB.busy ? 'Summarizing…' : sums.length ? 'Summarize again' : 'Summarize the feedback'}</button>` : ''}${CAP.dl && all.length ? '<button type="button" class="pfbtn ghost" id="fbCsv">Download as a spreadsheet</button>' : ''}<span id="fbArchMsg" class="pfmsg" role="status">${esc(FB.err)}</span></div>
+  <div class="fbtiles"><div><b>${all.length}</b><span>notes in total</span></div><div><b>${all.filter(x=>x.ts >= wk).length}</b><span>in the last 7 days</span></div><div><b>${cnt('problem')}</b><span>problems</span></div><div><b>${cnt('idea')}</b><span>ideas</span></div><div><b>${cnt('praise')}</b><span>likes</span></div></div>
+  ${top.length ? `<p class="fbtop">Most feedback is about: ${top.map(t=>`<b>${esc(t[0])}</b> (${t[1]})`).join(', ')}</p>` : ''}
+  ${sums.length ? fbSumHTML(sums[0]) + (sums.length > 1 ? `<details class="fbold"><summary>Earlier summaries (${sums.length-1})</summary>${sums.slice(1,12).map(fbSumHTML).join('')}</details>` : '') : ''}
+  <h3 class="pfh3">All feedback</h3>
+  <div class="fbkinds" role="group" aria-label="Show">${[['all','All']].concat(Object.entries(FB_KINDS)).map(([k,l])=>`<button type="button" class="fbk${FB.filter===k?' on':''}" data-fbf="${k}" aria-pressed="${FB.filter===k}">${esc(l)}${k==='all' ? '' : ' · '+cnt(k)}</button>`).join('')}</div>
+  ${list.length ? `<ul class="fblist">${list.slice(0,200).map(x=>`<li class="k-${x.kind}"><div class="fbmeta"><span class="fbtag">${esc(FB_KINDS[x.kind])}</span><b>${esc(x.who)}</b><span>${esc(x.screen)}</span><time>${esc(tm(x.ts))}</time></div><p>${esc(x.text)}</p>${x.question ? `<p class="fbq">Question: ${esc(x.question)}</p>` : ''}</li>`).join('')}</ul>` : `<p class="kempty">${HIST.ready ? 'No feedback here yet.' : 'Loading the feedback…'}</p>`}</div>`; }
+pfDlg.addEventListener('click', async e=>{ if(PF.view !== 'fb') return;
+  const f = e.target.closest('[data-fbf]'); if(f){ FB.filter = f.dataset.fbf; pfRender(); return; }
+  if(e.target.closest('#fbCsv')){ const q = v => '"'+String(v ?? '').replace(/"/g,'""')+'"'; const rows = [['Date','Type','Screen','From','Feedback','Build']].concat(fbItems().map(x=>[new Date(x.ts).toISOString(), FB_KINDS[x.kind], x.screen, x.who, x.text, x.build||'']));
+    try{ await CAP.dl.save({filename:'synergies4-council-feedback.csv', data:new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')], {type:'text/csv'})}); }catch(_){} return; }
+  if(e.target.closest('#fbSumBtn') && !FB.busy){ const items = fbItems().slice(0,80); FB.busy = true; FB.err = ''; pfRender();
+    try{ const d = await CAP.sample.json(`You are helping the partners of Synergies4 review feedback that members and partners left about the Partner Advisory Council web app. Below are ${items.length} notes, newest first, each as [date] [type] [screen] text. Summarize them honestly for busy partners. Use plain words. Do not invent anything that is not in the notes.\n\n${items.map(x=>`[${kDate(x.ts)}] [${FB_KINDS[x.kind]}] [${x.screen}] ${String(x.text).replace(/\s+/g,' ').slice(0,400)}`).join('\n')}\n\nReturn only JSON: {"summary":"two or three sentences on what people are telling us","themes":[{"theme":"short name","count":number of notes about it,"example":"one short quote from a note"}],"actions":["a specific fix or change, most important first"]}. At most 5 themes and 5 actions.`, {modelTier:'default', cache:false, label:'Summarizing the feedback'});
+      const c = (s,n) => String(s ?? '').replace(/\s+/g,' ').trim().slice(0,n);
+      const rec = {type:'event', ev:'fb_summary', ts:Date.now(), byId:(K.me && K.me.id) || '', by:pfMe() || '', build:BUILDS[0].n, n:items.length, summary:c(d && d.summary, 900), themes:(Array.isArray(d && d.themes) ? d.themes : []).slice(0,5).map(t=>({theme:c(t && t.theme,80), count:parseInt(t && t.count,10) || 0, example:c(t && t.example,200)})), actions:(Array.isArray(d && d.actions) ? d.actions : []).slice(0,5).map(a=>c(a,300)), note:items.length+' notes'};
+      if(!rec.summary) throw new Error('empty'); await K.db.collection('history').add(rec);
+      if(!HIST.docs.some(h=>h.ts === rec.ts && h.ev === 'fb_summary')) HIST.docs.unshift(rec);
+    }catch(err){ FB.err = err && err.code === 'cancelled' ? 'Stopped.' : 'Could not summarize just now. Please try again.'; }
+    FB.busy = false; if(PF.view === 'fb') pfRender(); } });
+
 const BUILDS = [
+  {n:42, d:'29 Nov 2026', t:'Feedback button everywhere', c:['A Feedback button stays on the right edge of every screen and pop-up','Each note is saved with who sent it, when, the type and the screen they were on','Partners Only has a Feedback archive: counts, newest first, filters, a saved summary and a spreadsheet download','My profile fills in your name from your sign-up']},
   {n:41, d:'28 Nov 2026', t:'An obvious place to start', c:['The role panel is now a glowing orange Start here box with two numbered steps: pick your role, then pick your situation','The glow stops once your first question is with the council','On phones and smaller screens the Start here box now comes first, above the boardroom','The one-pager and My profile now have a Close button at the bottom right','My profile fills in your name from your sign-up, so you do not type it again']},
   {n:40, d:'28 Nov 2026', t:'Landing page and solution architecture', c:['New Synergies4 landing page: signed-out visitors to the member site see it first, with sign-up, sign-in and a look-around option. About the council in the footer reopens it','Partners Only has a new Solution architecture page: one landscape picture of every platform and service the council runs on','Pick one of seven use cases and the picture plays it step by step, showing where logins, questions, scores, feedback, emails and files travel']},
   {n:39, d:'28 Nov 2026', t:'The council emails the partners itself', c:['On the member site, when a partner requests feedback, every other partner gets an email from the council straight away','When a partner gives feedback, the receiver gets an email saying a gift is waiting. The email never contains the feedback itself','A notice at the top confirms how many partners were emailed']},
