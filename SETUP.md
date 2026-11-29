@@ -58,6 +58,8 @@ The domain was bought on Cloudflare (2026-11-28). To point it at the website:
 
 ## How members sign in
 
+Until a mail-sending service is connected under Supabase, Authentication, Emails, SMTP Settings, Supabase does not allow the email text to be edited, so the confirmation email carries a link instead of a 6-digit code. The site accepts either: clicking the link signs the member in. Supabase's built-in sender is also limited to a couple of emails an hour.
+
 A member signs up with an email and a password (6 characters or more). Supabase emails a 6-digit code; the login only works after the member types it in, which proves the address is theirs. That matters for partners too: nobody gets partner access by typing a synergies4.com address they cannot open. "Forgot password" emails a code and then asks for a new password. Passwords are stored by Supabase as one-way hashes; nobody at Synergies4 can read them.
 
 ## Text codes to a cell phone (optional)

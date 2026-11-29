@@ -153,16 +153,16 @@
       step('Member sign-in', 'Sign in with your email and password.', [e, p], 'Sign in', async () => {
         st.email = e.input.value.trim().toLowerCase();
         const { error } = await sb.auth.signInWithPassword({ email: st.email, password: p.input.value });
-        if (!error) return;                                   // the page reloads itself once signed in
-        if (/not confirmed/i.test(error.message || '')) { await sb.auth.resend({ type: 'signup', email: st.email }); return verify('signup'); }
+        if (!error) { try { localStorage.removeItem('s4newpass'); } catch (err) { /* private window */ } return; }   // the page reloads itself once signed in
+        if (/not confirmed/i.test(error.message || '')) { await sb.auth.resend({ type: 'signup', email: st.email, options: { emailRedirectTo: location.origin + '/' } }); return verify('signup'); }
         return say(error) || 'That email and password do not match. Try again, or use "Forgot password".';
       }, [['New here? Create your member login', () => { st.email = e.input.value.trim(); signUp(); }], ['Forgot password', () => { st.email = e.input.value.trim(); forgot(); }]]); };
 
     const signUp = () => { const e = emailField(), p = passField('Choose a password (6 characters or more)', 'new-password');
-      step('Create your member login', 'We will email you a 6-digit code to confirm the address is yours.', [e, p], 'Email me the code', async () => {
+      step('Create your member login', 'We will send you an email to confirm the address is yours.', [e, p], 'Sign up', async () => {
         st.email = e.input.value.trim().toLowerCase();
         if (p.input.value.length < 6) return 'Please choose a password with 6 characters or more.';
-        const { data, error } = await sb.auth.signUp({ email: st.email, password: p.input.value });
+        const { data, error } = await sb.auth.signUp({ email: st.email, password: p.input.value, options: { emailRedirectTo: location.origin + '/' } });
         if (error) return say(error) || (/password/i.test(error.message || '') ? 'Please choose a longer password.' : 'Could not create the login. Please check the email address.');
         if (data && data.session) return;                     // confirmation is off in Supabase: already signed in
         verify('signup');
@@ -170,17 +170,18 @@
 
     /* kind: 'signup' confirms a new address; 'recovery' signs in someone who forgot their password. */
     const verify = (kind) => { const c = codeField();
-      step('Check your email', 'We sent a 6-digit code to ' + st.email + '. Enter it here. It can take a minute, and may land in spam.', [c], 'Confirm', async () => {
+      step('Check your email', 'We sent an email to ' + st.email + '. Click the link in it and you are signed in. If the email shows a 6-digit code instead, enter it here. It can take a minute, and may land in spam.', [c], 'Confirm code', async () => {
         const { error } = await sb.auth.verifyOtp({ email: st.email, token: c.input.value.trim(), type: 'email' });
-        if (error) return say(error) || 'That code is not right or has expired. Check it, or send a new one.';
-        if (kind === 'recovery') { try { sessionStorage.setItem('s4newpass', '1'); } catch (err) { /* private window */ } }
-      }, [['Send a new code', async () => { const { error } = kind === 'signup' ? await sb.auth.resend({ type: 'signup', email: st.email }) : await sb.auth.signInWithOtp({ email: st.email, options: { shouldCreateUser: false } }); return error ? (say(error) || 'Could not send a new code yet.') : 'A new code is on its way.'; }]]); };
+        if (error) return say(error) || 'That code is not right or has expired. Check it, or send a new email.';
+        
+      }, [['Send the email again', async () => { const { error } = kind === 'signup' ? await sb.auth.resend({ type: 'signup', email: st.email }) : await sb.auth.signInWithOtp({ email: st.email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + '/' } }); return error ? (say(error) || 'Could not send another email yet. Please wait a few minutes.') : 'A new email is on its way.'; }]]); };
 
     const forgot = () => { const e = emailField();
-      step('Forgot password', 'We will email you a 6-digit code. After you enter it you can choose a new password.', [e], 'Email me the code', async () => {
+      step('Forgot password', 'We will email you a sign-in link. After you use it you can choose a new password.', [e], 'Email me', async () => {
         st.email = e.input.value.trim().toLowerCase();
-        const { error } = await sb.auth.signInWithOtp({ email: st.email, options: { shouldCreateUser: false } });
+        const { error } = await sb.auth.signInWithOtp({ email: st.email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + '/' } });
         if (error && say(error)) return say(error);
+        try { localStorage.setItem('s4newpass', '1'); } catch (err) { /* private window */ }
         verify('recovery');                                   // same screen whether or not the address has a login
       }, [['Back to sign-in', signIn]]); };
 
@@ -188,7 +189,7 @@
       step('Choose a new password', 'You are signed in. Set a new password for next time.', [p], 'Save password', async () => {
         const { error } = await sb.auth.updateUser({ password: p.input.value });
         if (error) return say(error) || 'Could not save that password. Try a different one.';
-        try { sessionStorage.removeItem('s4newpass'); } catch (err) { /* private window */ } dlg.close();
+        try { localStorage.removeItem('s4newpass'); } catch (err) { /* private window */ } dlg.close();
       }); };
 
     /* Text-message check of a cell phone. Needs a texting service connected in Supabase. */
@@ -211,7 +212,7 @@
       bar.append(el('span', { textContent: (partner ? 'Partner · ' : 'Member · ') + session.user.email + (phoneOk ? ' · cell verified' : '') }));
       if (sms !== 'off' && !phoneOk) bar.append(el('button', { type: 'button', textContent: 'Verify cell', onclick: phoneStep }));
       bar.append(el('button', { type: 'button', textContent: 'Sign out', onclick: () => sb.auth.signOut() }));
-      let pending = false; try { pending = sessionStorage.getItem('s4newpass') === '1'; } catch (err) { /* private window */ }
+      let pending = false; try { pending = localStorage.getItem('s4newpass') === '1'; } catch (err) { /* private window */ }
       const open = () => pending ? newPass() : (sms === 'required' && !phoneOk ? phoneStep() : null);
       if (document.body) open(); else document.addEventListener('DOMContentLoaded', open);
       return;
