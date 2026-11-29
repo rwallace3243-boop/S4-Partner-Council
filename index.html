@@ -660,7 +660,7 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid 
 #onepager .oq,#onepager .oqdone{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--accent-soft)}
 #onepager .oq h3,#onepager .oqdone h3{margin-top:0}
 #onepager .optwin{margin-top:14px;padding:12px 14px;border:1px solid var(--luma);border-radius:12px;background:var(--luma-soft)}
-#onepager .optwin h3{margin-top:0}#onepager .optwin ul{margin:6px 0;padding-left:18px;font-size:14px}
+#onepager .optwin h3{margin-top:0}.kform label .opt{font-weight:400;color:var(--muted)}#onepager .optwin ul{margin:6px 0;padding-left:18px;font-size:14px}
 #onepager .oq label{display:block;margin:10px 0 4px;font-weight:700;font-size:14px}
 #onepager .oq textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);resize:vertical}
 #onepager .oq .krow{margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -1705,7 +1705,7 @@ function revealNext(){ const scn = SCN; if(nextShown || running || !scn || !scn.
     <button class="btn" id="reconsider" type="button">Have the council reconsider</button></div>`;
   $('#hint').textContent = 'Choose a next step below, or put another question on the table.';
   lumaSpeak("Where would you like to go next? You can " + (scn.product==='Consulting engagement' ? 'scope an engagement' : 'try ' + scn.product) + ", watch a demo, or talk with a partner.", "Where would you like to go next?").catch(()=>{}); }
-document.addEventListener('click', e=>{ if(e.target.closest('#nextGo, #s4 .acheck, #onepager .opval .acheck, #onepager .opfoot button, #rpOpen')) setTimeout(revealNext, 60); });
+document.addEventListener('click', e=>{ if(e.target.closest('#nextGo, #s4 .acheck, #onepager .acheck, #onepager .opfoot button, #rpOpen')) setTimeout(revealNext, 60); });
 /* The visitor answers the open questions inside the one-pager and the recommendation is updated. */
 document.addEventListener('submit', async e=>{ if(e.target.id !== 'oqForm') return; e.preventDefault(); const f = e.target, scn = SCN, msg = f.querySelector('#oqMsg'), btn = f.querySelector('#oqGo');
   if(!scn || !scn.rec || running) return;
@@ -2147,17 +2147,22 @@ function agreeInner(item){ const v = vFor(item), n = v.agree+v.no, what = item==
   return `<div class="arow" role="group" aria-label="Do you agree with this ${what}?"><button type="button" class="acheck yes" aria-pressed="${v.my===true}" data-v="1"><span class="box">${v.my===true?'✓':''}</span>Agree</button>
    <button type="button" class="acheck no" aria-pressed="${v.my===false}" data-v="0"><span class="box">${v.my===false?'✕':''}</span>Not quite</button>
    <span class="atally">${n ? `${v.agree} of ${n} agree` : 'No votes yet'}</span></div>
-   ${v.low || v.my===false ? `<form class="awhy"><label>Agreement is low. Partners, say why this ${what} falls short.</label>
-     <div class="arow2"><select class="awho" aria-label="Who is answering">${['chris','robert','raymond','sohaib','rance'].map(id=>`<option value="${id}">${esc(PARTNERS[id].name)}</option>`).join('')}</select>
+   ${v.my===false || (v.low && opIsPartner()) ? `<form class="awhy"><label>${v.my===false ? 'What falls short? (optional)' : `Agreement is low. Partners, say why this ${what} falls short.`}</label>
+     <div class="arow2"><select class="awho" aria-label="Who is answering" ${opIsPartner() && !opMe() ? '' : 'hidden'}>${['chris','robert','raymond','sohaib','rance'].map(id=>`<option value="${id}">${esc(PARTNERS[id].name)}</option>`).join('')}</select>
      <input class="atext" maxlength="1500" placeholder="What is wrong or missing, and what you would advise instead" aria-label="Why it falls short"><button type="submit" class="pill send">Save</button></div><div class="amsg" role="status"></div></form>` : ''}`; }
 function agreeRefresh(){ document.querySelectorAll('.agree').forEach(el=>{ if(el.contains(document.activeElement) && document.activeElement.matches('.atext,.awho')) return; el.innerHTML = agreeInner(el.dataset.item); }); }
 document.addEventListener('click', async e=>{ const b = e.target.closest('.acheck'); if(!b) return; const el = b.closest('.agree'), item = el.dataset.item, qh = qHash(curQ), val = b.dataset.v==='1';
   V.mine[qh+'_'+item] = val; el.innerHTML = agreeInner(item); agreeRefresh();
   const uid = K.me && K.me.id; if(K.db && K.canWrite!==false && uid){ try{ await K.db.collection('votes').doc((qh+'_'+item+'_'+uid).replace(/[^A-Za-z0-9_\-.~:@+]/g,'-').slice(0,180)).set({qh, item, agree:val, text:el.dataset.text.slice(0,400), question:curQ.slice(0,300), byId:uid, byName:(K.me&&K.me.name)||'', ts:Date.now()}); }catch(err){} } });
 document.addEventListener('submit', async e=>{ const f = e.target.closest('.awhy'); if(!f) return; e.preventDefault(); const el = f.closest('.agree'), t = f.querySelector('.atext').value.trim(), msg = f.querySelector('.amsg'); if(!t){ f.querySelector('.atext').focus(); return; }
-  if(!(K.db && K.canWrite!==false)){ msg.textContent = 'This view cannot save. Open the page signed in with Contributor access.'; return; }
-  try{ await K.db.collection('knowledge').add({partner:f.querySelector('.awho').value, cat:'fix', text:(`The council's ${el.dataset.item==='rec'?'recommendation':'resolution'} "${el.dataset.text}" falls short: `+t).slice(0,4000), byName:(K.me&&K.me.name)||'', byId:(K.me&&K.me.id)||'', ts:Date.now(), status:'active', question:curQ.slice(0,300)});
-    f.querySelector('.atext').value=''; msg.textContent='Saved to the archive. The council will use it next time.'; }catch(err){ msg.textContent='Could not save just now. Please try again.'; } });
+  if(!(K.db && K.canWrite!==false)){ msg.textContent = 'This view cannot save. Sign in first.'; return; }
+  const item = el.dataset.item, about = item.startsWith('twin-') ? `My twin's advice "${el.dataset.text}" is not quite what I would say: ` : `The council's ${item==='rec'?'recommendation':'resolution'} "${el.dataset.text}" falls short: `;
+  /* A partner's reason teaches their twin. Anyone else's reason goes to the partners' records. */
+  const asMember = () => K.db.collection('history').add({type:'event', ev:'member_feedback', ts:Date.now(), byId:(K.me&&K.me.id)||'', by:'', build:BUILDS[0].n, note:(((K.me&&K.me.name)||window.__s4email||'A member')+': '+about+t).slice(0,1500), question:curQ.slice(0,300)});
+  try{ if(opIsPartner()){ try{ await K.db.collection('knowledge').add({partner:opMe() || f.querySelector('.awho').value, cat:'fix', text:(about+t).slice(0,4000), byName:(K.me&&K.me.name)||'', byId:(K.me&&K.me.id)||'', ts:Date.now(), status:'active', question:curQ.slice(0,300)}); msg.textContent='Saved. Your twin will use it next time.'; }
+      catch(err){ await asMember(); msg.textContent='Saved. Thank you. The partners will see it.'; } }
+    else { await asMember(); msg.textContent='Saved. Thank you. The partners will see it.'; }
+    f.querySelector('.atext').value=''; }catch(err){ msg.textContent='Could not save just now. Please try again.'; } });
 /* ---------- Conclusion one-pager: pop-up for validation and feedback, with a file to download ---------- */
 let curCtx = '';
 window.claude && window.claude.use && window.claude.use('downloads').then(x=>{ CAP.dl = x; const b = document.getElementById('opDl'); if(b && x) b.hidden = false; }).catch(()=>{});
@@ -2180,12 +2185,12 @@ function onePagerHTML(){ const scn = SCN, r = scn.rec, ans = lastAns, hasGuest =
    ${r.open.map((o,i)=>`<label for="oq${i}">${esc(o)}</label><textarea id="oq${i}" data-oq="${i}" maxlength="500" rows="2" placeholder="Your answer"></textarea>`).join('')}
    <div class="krow"><button class="btn" type="submit" id="oqGo">Update the recommendation</button><span id="oqMsg" role="status"></span></div></form>`:''}
   <h3>Where each twin landed</h3><div class="opviews">${scn.views.map(v=>`<div><b>${esc(opFirst(v.id))}</b><span>${esc(v.say)}</span></div>`).join('')}</div>
-  ${opTwinHTML()}<div class="opval"><h3>Validate this conclusion</h3><p class="sub">One click. If it falls short, say why and the council will learn from it.</p>${agreeBlock('rec', r.headline)}
+  ${opTwinHTML()}<div class="opval">${opTwinHTML() ? '' : `<h3>Do you agree with this recommendation?</h3>${agreeBlock('rec', r.headline)}`}
   <div id="opNotes">${hListHTML()}</div>
-  ${K.db && K.canWrite!==false ? `<form class="kform" id="opForm"><label for="opText">Feedback on this one-pager</label>
+  ${K.db && K.canWrite!==false ? `<form class="kform" id="opForm"><label for="opText">Feedback on this one-pager <span class="opt">(optional)</span></label>
    <select id="opWho" aria-label="Who is giving feedback" ${opIsPartner() && !opMe()?'':'hidden'}>${['chris','robert','raymond','sohaib','rance'].map(id=>`<option value="${id}">I am ${esc(PARTNERS[id].name)}</option>`).join('')}</select>
    <textarea id="opText" maxlength="4000" placeholder="What is right, what is wrong, what is missing, and what you would tell this person instead."></textarea>
-   <div class="krow"><button class="btn ghost" type="submit" id="opSave">Save feedback</button><span id="opMsg" role="status"></span></div></form>`
+   <div class="krow"><button class="btn" type="submit" id="opSave">Save feedback</button><span id="opMsg" role="status"></span></div></form>`
    : `<p class="kempty">${K.db ? 'Saving feedback needs Contributor access to this page.' : 'Open the page signed in to Claude to save feedback.'}</p>`}</div>
   <div class="opfoot"><button class="btn" type="button" id="opDl" ${CAP.dl?'':'hidden'}>Download PDF</button><button class="btn ghost" type="button" id="opCopy">Copy as text</button><button class="btn ghost" type="button" id="opReport">Read the council report</button><span id="opDlMsg" role="status"></span></div>
   </div></div>`; }
@@ -2939,6 +2944,7 @@ $('#invForm').addEventListener('submit', async e=>{ e.preventDefault(); const ms
 $('#inviteTile').addEventListener('click',()=>{ renderBench(); $('#gMsg').textContent=''; invite.showModal(); });
 /* ---------- Build history ---------- */
 const BUILDS = [
+  {n:33, d:'28 Nov 2026', t:'Simpler feedback on the recommendation', c:['The one-pager has one Agree / Not quite, not two','Choosing Not quite opens a short optional box to say what falls short; no name to pick','Save feedback is a clear orange button, and the feedback box is marked optional']},
   {n:32, d:'28 Nov 2026', t:'Each twin is its own AI agent, Luma moderates', c:['In a live session every twin is now a separate AI agent that answers on its own, then responds to what the others actually said','Coach Luma moderates for real: she puts one twin\'s point to the table, hears every response, and carries forward the one that moves the discussion furthest','The debate panel shows each round: the point, every response, Luma\'s pick and why','Partner tiles moved onto the boardroom picture, each marked as an AI agent; the room is slightly smaller','Coach Luma now asks up to three blunt questions, one at a time, and stops when she knows enough','Recommendations must be specific and actionable: who does what by when, in the visitor\'s own terms','After the recommendation the page pauses; next-step options appear only after the visitor acts','Open questions can be answered inside the one-pager, and the recommendation updates with the answers','Members can now save feedback on a recommendation; it goes to the partners\' records','A signed-in partner sees the advice their own twin gave, can agree or not, and give feedback without choosing their name']},
   {n:31, d:'28 Nov 2026', t:'Send button fixed, member sign-up requires an email', c:['Fixed: the Send button on the partners’ question now sends your typed or spoken answer','Signing up as a member now requires an email address, with an optional cell phone','On the member website the email is verified with a 6-digit code and each member chooses a password','A 6-digit text code to a cell phone is built for the member website and switches on once a texting service is connected']},
   {n:30, d:'28 Nov 2026', t:'Trends refresh on every visit, blank question note', c:['The question note now starts empty','Trending questions now refresh by themselves when the page opens, when the role changes and when you come back to the tab','Each trend can carry its source and a link when the scan had live web search','The button now forces a refresh']},
